@@ -129,26 +129,28 @@ func (sa *RegisterApi) ReadEnumRegister(r veregister.EnumRegisterStruct) (vecons
 		return nil, fmt.Errorf("fetching enum register '%s' failed: %w", r.Name(), err)
 	}
 
-	if e, err := r.Factory().NewEnum(int(intValue)); err != nil {
+	e := r.Factory().NewEnum(int(intValue))
+
+	if !e.Valid() {
 		return nil, fmt.Errorf("decoding enum register '%s' failed: %w", r.Name(), err)
-	} else {
-		return e, nil
 	}
+	return e, nil
 }
 
 // ReadFieldListRegister fetches a single field list register and decodes the field list to a map of field name to field value.
-func (sa *RegisterApi) ReadFieldListRegister(r veregister.FieldListRegisterStruct) (veconst.FieldList, error) {
+func (sa *RegisterApi) ReadFieldListRegister(r veregister.FieldListRegisterStruct) (veconst.EnumSet, error) {
 	intValue, err := sa.Vd.GetUint(r.Address())
 
 	if err != nil {
 		return nil, fmt.Errorf("fetching field list register '%s' failed: %w", r.Name(), err)
 	}
 
-	if fl, err := r.Factory().NewFieldList(uint(intValue)); err != nil {
+	fl := r.Factory().NewFieldList(uint(intValue))
+
+	if !fl.Valid() {
 		return nil, fmt.Errorf("decoding field list register '%s' failed: %w", r.Name(), err)
-	} else {
-		return fl, nil
 	}
+	return fl, nil
 }
 
 // ReadAllRegisters fetches all available registers and returns them as a RegisterValues struct.

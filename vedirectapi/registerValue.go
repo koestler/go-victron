@@ -3,11 +3,12 @@ package vedirectapi
 import (
 	"cmp"
 	"fmt"
-	"github.com/koestler/go-victron/veconst"
-	"github.com/koestler/go-victron/veregister"
 	"slices"
 	"sort"
 	"strings"
+
+	"github.com/koestler/go-victron/veconst"
+	"github.com/koestler/go-victron/veregister"
 )
 
 // RegisterValue is a common interface for register values, including number, text, enum, and field-list values.
@@ -38,7 +39,7 @@ type EnumRegisterValue struct {
 // FieldListValue is a container for FieldList Registers and their values.
 type FieldListValue struct {
 	veregister.FieldListRegisterStruct
-	value veconst.FieldList
+	value veconst.EnumSet
 }
 
 func (v NumberRegisterValue) Value() float64 {
@@ -77,13 +78,13 @@ func (v EnumRegisterValue) String() string {
 	return fmt.Sprintf("%s=%d:%s", v.Name(), v.value.Idx(), v.value.String())
 }
 
-func (v FieldListValue) Value() veconst.FieldList {
+func (v FieldListValue) Value() veconst.EnumSet {
 	return v.value
 }
 
 func (v FieldListValue) CommaString() string {
 	fields := v.value.Fields()
-	set := make([]veconst.Field, 0, len(fields))
+	set := make([]veconst.Enum, 0, len(fields))
 	for f, isSet := range fields {
 		if isSet {
 			set = append(set, f)

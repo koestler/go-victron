@@ -39,7 +39,7 @@ type EnumRegisterStruct struct {
 // FieldListRegisterStruct is for registers that store a list of fields.
 type FieldListRegisterStruct struct {
 	RegisterStruct
-	factory veconst.FieldListFactory
+	factory veconst.EnumSetFactory
 }
 
 // newNumberRegisterStruct is a shortcut to create a RegisterStruct and embed it into a NumberRegisterStruct.
@@ -122,7 +122,7 @@ func newFieldListRegisterStruct(
 	address uint16,
 	static bool,
 	writable bool,
-	factory veconst.FieldListFactory,
+	factory veconst.EnumSetFactory,
 ) FieldListRegisterStruct {
 	return FieldListRegisterStruct{
 		RegisterStruct{
@@ -245,6 +245,6 @@ func (r FieldListRegisterStruct) Type() Type {
 }
 
 // Factory returns the field list factory.
-func (r FieldListRegisterStruct) Factory() veconst.FieldListFactory {
+func (r FieldListRegisterStruct) Factory() veconst.EnumSetFactory {
 	return r.factory
 }
