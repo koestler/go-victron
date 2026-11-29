@@ -33,9 +33,11 @@ func NewFileLogger(path string) (*FileLogger, error) {
 
 // Println writes the given values to the log file.
 func (l *FileLogger) Println(v ...any) {
+	line := fmt.Sprintln(v...) // format outside the lock
+
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	_, err := fmt.Fprintln(l.w, v...)
+	_, err := l.w.WriteString(line)
 	if err != nil {
 		fmt.Printf("error writing to io log: %s\n", err)
 	}
