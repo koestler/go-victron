@@ -7,6 +7,7 @@
 - **BREAKING**: Removed `vedirectapi.ErrCtxDone`; use `errors.Is(err, context.Canceled)` or `context.DeadlineExceeded`.
 - vedirect: ping validates response, fail on unknown flag
 - check int size, support 24 bit values well
+- vedirect: resynchronize on a fresh colon
 - Require Go 1.24.
 
 ## 0.5.0

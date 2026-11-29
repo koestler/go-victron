@@ -1,6 +1,7 @@
 package vedirect
 
 import (
+	"bytes"
 	"context"
 	"encoding/hex"
 	"fmt"
@@ -218,11 +219,31 @@ func (vd *Vedirect) receiveResponse(ctx context.Context) (data []byte, err error
 			return
 		}
 
+		// a colon inside the candidate is the start of a newer frame;
+		// the earlier bytes are text data or a truncated frame, discard them
+		if i := bytes.LastIndexByte(received, ':'); i >= 0 {
+			received = received[i+1:]
+		}
+
 		if len(received) > 0 && received[0] == 'A' {
 			vd.debugPrintf("async message received; ignore and read next response")
+		} else if !isHexFrame(received) {
+			vd.debugPrintf("malformed frame received, ignore and read next response")
 		} else {
 			data = received
 			return
 		}
 	}
+}
+
+func isHexFrame(b []byte) bool {
+	if len(b) == 0 {
+		return false
+	}
+	for _, c := range b {
+		if !(c >= '0' && c <= '9' || c >= 'A' && c <= 'F' || c >= 'a' && c <= 'f') {
+			return false
+		}
+	}
+	return true
 }

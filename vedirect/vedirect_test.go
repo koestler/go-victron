@@ -2,10 +2,11 @@ package vedirect_test
 
 import (
 	"errors"
-	"github.com/koestler/go-victron/internal/vetest"
-	"github.com/koestler/go-victron/vedirect"
 	"log"
 	"testing"
+
+	"github.com/koestler/go-victron/internal/vetest"
+	"github.com/koestler/go-victron/vedirect"
 )
 
 func TestVedirect(t *testing.T) {
