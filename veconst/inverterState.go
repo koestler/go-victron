@@ -4,24 +4,54 @@ type InverterState uint8
 type InverterStateFactoryType struct{}
 
 const (
-	InverterStateOff       InverterState = 0
-	InverterStateLowPower  InverterState = 1
-	InverterStateFault     InverterState = 2
-	InverterStateInverting InverterState = 9
+	InverterStateOff                InverterState = 0
+	InverterStateLowPower           InverterState = 1
+	InverterStateFault              InverterState = 2
+	InverterStateBulk               InverterState = 3
+	InverterStateAbsorption         InverterState = 4
+	InverterStateFloat              InverterState = 5
+	InverterStateStorage            InverterState = 6
+	InverterStateEqualize           InverterState = 7
+	InverterStatePassthru           InverterState = 8
+	InverterStateInverting          InverterState = 9
+	InverterStatePowerAssist        InverterState = 10
+	InverterStatePowerSupply        InverterState = 11
+	InverterStateSustain            InverterState = 244
+	InverterStateWakeUp             InverterState = 245
+	InverterStateRepeatedAbsorption InverterState = 246
+	InverterStateAutoEqualize       InverterState = 247
+	InverterStateBatterySafe        InverterState = 248
+	InverterStateExternalControl    InverterState = 252
+	InverterStateUnavailable        InverterState = 255
 )
 
 var inverterStateMap = map[InverterState]string{
-	InverterStateOff:       "Off",
-	InverterStateLowPower:  "Low Power",
-	InverterStateFault:     "Fault",
-	InverterStateInverting: "Inverting",
+	InverterStateOff:                "Off",
+	InverterStateLowPower:           "Low Power",
+	InverterStateFault:              "Fault",
+	InverterStateBulk:               "Bulk",
+	InverterStateAbsorption:         "Absorption",
+	InverterStateFloat:              "Float",
+	InverterStateStorage:            "Storage",
+	InverterStateEqualize:           "Equalize",
+	InverterStatePassthru:           "Passthru",
+	InverterStateInverting:          "Inverting",
+	InverterStatePowerAssist:        "Power assist",
+	InverterStatePowerSupply:        "Power supply",
+	InverterStateSustain:            "Sustain",
+	InverterStateWakeUp:             "Wake-Up",
+	InverterStateRepeatedAbsorption: "Repeated absorption",
+	InverterStateAutoEqualize:       "Auto equalize / Recondition",
+	InverterStateBatterySafe:        "BatterySafe",
+	InverterStateExternalControl:    "External control",
+	InverterStateUnavailable:        "Unavailable",
 }
 var InverterStateFactory InverterStateFactoryType
 
 func (f InverterStateFactoryType) New(v uint8) (InverterState, error) {
 	s := InverterState(v)
 	if _, ok := inverterStateMap[s]; !ok {
-		return InverterState(invalidEnumIdx), ErrInvalidEnumIdx
+		return InverterStateUnavailable, ErrInvalidEnumIdx
 	}
 	return s, nil
 }
