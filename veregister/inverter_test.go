@@ -14,7 +14,7 @@ func TestAppendInverter(t *testing.T) {
 		"Number: category=Essential, name=AcOutVoltage, description=AC Output Voltage, sort=1, address=0x2200, static=false, writable=false, signed=true, factor=100, offset=0.000000, unit=V",
 		"Number: category=Essential, name=AcOutCurrent, description=AC Output Current, sort=2, address=0x2201, static=false, writable=false, signed=true, factor=10, offset=0.000000, unit=A",
 		"Number: category=Essential, name=DcChannel1Voltage, description=Input Battery Voltage, sort=3, address=0xED8D, static=false, writable=false, signed=true, factor=100, offset=0.000000, unit=V",
-		"Enum: category=Essential, name=DeviceState, description=Device state, sort=10, address=0x201, static=false, writable=false, enum=map[0:Off 1:Low Power 2:Fault 9:Inverting]",
+		"Enum: category=Essential, name=DeviceState, description=Device state, sort=10, address=0x201, static=false, writable=false, enum=map[0:Off 1:Low Power 2:Fault 3:Bulk 4:Absorption 5:Float 6:Storage 7:Equalize 8:Passthru 9:Inverting 10:Power assist 11:Power supply 244:Sustain 245:Wake-Up 246:Repeated absorption 247:Auto equalize / Recondition 248:BatterySafe 252:External control 255:Unavailable]",
 		"Number: category=Product, name=ProductId, description=Product id, sort=100, address=0x100, static=true, writable=false, signed=false, factor=1, offset=0.000000, unit=",
 		"Number: category=Product, name=ProductRevision, description=Hardware Revision, sort=101, address=0x101, static=true, writable=false, signed=false, factor=1, offset=0.000000, unit=",
 		"Number: category=Product, name=AppVer, description=Software Revision, sort=102, address=0x102, static=true, writable=false, signed=false, factor=1, offset=0.000000, unit=",
