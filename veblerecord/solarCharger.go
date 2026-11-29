@@ -33,18 +33,8 @@ func DecodeSolarCharger(inp []byte) (ret SolarCharger, err error) {
 		return
 	}
 
-	if v, e := veconst.SolarChargerStateFactory.New(inp[0]); e != nil {
-		err = e
-		return
-	} else {
-		ret.DeviceState = v
-	}
-	if v, e := veconst.SolarChargerErrorFactory.New(inp[1]); e != nil {
-		err = e
-		return
-	} else {
-		ret.ChargerError = v
-	}
+	ret.DeviceState = orUnknown(veconst.SolarChargerStateFactory.New(inp[0]), veconst.SolarChargerStateUnavailable)
+	ret.ChargerError = orUnknown(veconst.SolarChargerErrorFactory.New(inp[1]), veconst.SolarChargerErrorUnknown)
 
 	if v := binary.LittleEndian.Uint16(inp[2:4]); v != 0x7FFF {
 		ret.BatteryVoltage = float64(int16(v)) / 100

@@ -38,18 +38,8 @@ func DecodeAcCharger(inp []byte) (ret AcChargerRecord, err error) {
 		return
 	}
 
-	if v, e := veconst.SolarChargerStateFactory.New(inp[0]); e != nil {
-		err = e
-		return
-	} else {
-		ret.DeviceState = v
-	}
-	if v, e := veconst.SolarChargerErrorFactory.New(inp[1]); e != nil {
-		err = e
-		return
-	} else {
-		ret.ChargerError = v
-	}
+	ret.DeviceState = orUnknown(veconst.SolarChargerStateFactory.New(inp[0]), veconst.SolarChargerStateUnavailable)
+	ret.ChargerError = orUnknown(veconst.SolarChargerErrorFactory.New(inp[1]), veconst.SolarChargerErrorUnknown)
 
 	ret.BatteryVoltage1 = unsignedField(inp, 16, 13, 0.01)
 	ret.BatteryCurrent1 = unsignedField(inp, 29, 11, 0.1)

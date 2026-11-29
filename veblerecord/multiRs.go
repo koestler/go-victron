@@ -34,19 +34,9 @@ func DecodeMultiRs(inp []byte) (ret MultiRsRecord, err error) {
 		return
 	}
 
-	if v, e := veconst.InverterStateFactory.New(inp[0]); e != nil {
-		err = e
-		return
-	} else {
-		ret.DeviceState = v
-	}
+	ret.DeviceState = orUnknown(veconst.InverterStateFactory.New(inp[0]), veconst.InverterStateUnavailable)
 
-	if v, e := veconst.SolarChargerErrorFactory.New(inp[1]); e != nil {
-		err = e
-		return
-	} else {
-		ret.ChargerError = v
-	}
+	ret.ChargerError = orUnknown(veconst.SolarChargerErrorFactory.New(inp[1]), veconst.SolarChargerErrorUnknown)
 
 	ret.BatteryCurrent = signedField(inp, 16, 16, 0.1)
 	ret.BatteryVoltage = unsignedField(inp, 32, 14, 0.01)

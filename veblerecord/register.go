@@ -71,14 +71,14 @@ func (r EnumRegister) String() string {
 
 type FieldListRegister struct {
 	Register
-	value veconst.FieldList
+	value veconst.EnumSet
 }
 
 func (r FieldListRegister) GenericValue() interface{} {
 	return r.value
 }
 
-func (r FieldListRegister) Value() veconst.FieldList {
+func (r FieldListRegister) Value() veconst.EnumSet {
 	return r.value
 }
 

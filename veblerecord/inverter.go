@@ -30,19 +30,9 @@ func DecodeInverter(inp []byte) (ret InverterRecord, err error) {
 		return
 	}
 
-	if v, e := veconst.InverterStateFactory.New(inp[0]); e != nil {
-		err = e
-		return
-	} else {
-		ret.DeviceState = v
-	}
+	ret.DeviceState = orUnknown(veconst.InverterStateFactory.New(inp[0]), veconst.InverterStateUnavailable)
 
-	if v, e := veconst.InverterWarningReasonFactory.New(binary.LittleEndian.Uint16(inp[1:3])); e != nil {
-		err = e
-		return
-	} else {
-		ret.AlarmReason = v
-	}
+	ret.AlarmReason = veconst.InverterWarningReasonFactory.New(binary.LittleEndian.Uint16(inp[1:3]))
 
 	if v := binary.LittleEndian.Uint16(inp[3:5]); v != 0x7FFF {
 		ret.BatteryVoltage = float64(int16(v)) / 100

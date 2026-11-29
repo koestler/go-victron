@@ -28,19 +28,9 @@ func DecodeDcDcConverter(inp []byte) (ret DcDcConverterRecord, err error) {
 		return
 	}
 
-	if v, e := veconst.DcDcConverterStateFactory.New(inp[0]); e != nil {
-		err = e
-		return
-	} else {
-		ret.DeviceState = v
-	}
+	ret.DeviceState = orUnknown(veconst.DcDcConverterStateFactory.New(inp[0]), veconst.DcDcConverterStateUnavailable)
 
-	if v, e := veconst.DcDcConverterErrorFactory.New(inp[1]); e != nil {
-		err = e
-		return
-	} else {
-		ret.ChargerError = v
-	}
+	ret.ChargerError = orUnknown(veconst.DcDcConverterErrorFactory.New(inp[1]), veconst.DcDcConverterErrorUnknown)
 
 	if v := binary.LittleEndian.Uint16(inp[2:4]); v != 0xFFFF {
 		ret.InputVoltage = float64(v) / 100
