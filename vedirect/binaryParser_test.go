@@ -55,3 +55,39 @@ func TestLittleEndianBytesToInt(t *testing.T) {
 		t.Errorf("expect error for length=3")
 	}
 }
+
+func TestIsNA(t *testing.T) {
+	var tests = []struct {
+		inp     []byte
+		expectU bool
+		expectI bool
+	}{
+		{nil, false, false},
+		{[]byte{}, false, false},
+		{[]byte{0xFF}, true, false},
+		{[]byte{0x7F}, false, true},
+		{[]byte{0x00}, false, false},
+		{[]byte{0xFF, 0xFF}, true, false},
+		{[]byte{0xFF, 0x7F}, false, true},
+		{[]byte{0x7F, 0xFF}, false, false},
+		{[]byte{0xFF, 0xFF, 0xFF}, false, false},
+		{[]byte{0xFF, 0xFF, 0x7F}, false, false},
+		{[]byte{0xFF, 0xFF, 0xFF, 0xFF}, true, false},
+		{[]byte{0xFF, 0xFF, 0xFF, 0x7F}, false, true},
+		{[]byte{0xFE, 0xFF, 0xFF, 0x7F}, false, false},
+		{[]byte{0xFF, 0xFF, 0xFF, 0xFF, 0xFF}, false, false},
+		{[]byte{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}, false, false},
+		{[]byte{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}, true, false},
+		{[]byte{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F}, false, true},
+		{[]byte{0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF}, false, false},
+	}
+
+	for _, test := range tests {
+		if got := isNAUint(test.inp); got != test.expectU {
+			t.Errorf("isNAUint(%x) = %v, expected %v", test.inp, got, test.expectU)
+		}
+		if got := isNAInt(test.inp); got != test.expectI {
+			t.Errorf("isNAInt(%x) = %v, expected %v", test.inp, got, test.expectI)
+		}
+	}
+}

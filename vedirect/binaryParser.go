@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"math"
 )
 
 func littleEndianBytesToUint(bytes []byte) (res uint64) {
@@ -46,4 +47,32 @@ func littleEndianBytesToInt(input []byte) (res int64, err error) {
 	}
 
 	return
+}
+
+func isNAUint(raw []byte) bool {
+	switch len(raw) {
+	case 1:
+		return raw[0] == math.MaxUint8
+	case 2:
+		return binary.LittleEndian.Uint16(raw) == math.MaxUint16
+	case 4:
+		return binary.LittleEndian.Uint32(raw) == math.MaxUint32
+	case 8:
+		return binary.LittleEndian.Uint64(raw) == math.MaxUint64
+	}
+	return false
+}
+
+func isNAInt(raw []byte) bool {
+	switch len(raw) {
+	case 1:
+		return raw[0] == math.MaxInt8
+	case 2:
+		return binary.LittleEndian.Uint16(raw) == math.MaxInt16
+	case 4:
+		return binary.LittleEndian.Uint32(raw) == math.MaxInt32
+	case 8:
+		return binary.LittleEndian.Uint64(raw) == math.MaxInt64
+	}
+	return false
 }

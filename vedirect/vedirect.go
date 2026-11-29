@@ -92,10 +92,17 @@ func (vd *Vedirect) GetDeviceId() (deviceId uint16, err error) {
 
 // GetUint fetches the addressed register assuming it contains an unsigned integer of 1, 2, 4 or 8 bytes.
 func (vd *Vedirect) GetUint(address uint16) (value uint64, err error) {
+	value, _, err = vd.GetUintNA(address)
+	return
+}
+
+// GetUintNA fetches the addressed register assuming it contains an unsigned integer of 1, 2, 4 or 8 bytes.
+// Returns na=true if the register contains the "not available" value (all bits set, e.g. 0xFFFF for 16 bits).
+func (vd *Vedirect) GetUintNA(address uint16) (value uint64, na bool, err error) {
 	if vd.cfg.DebugLogger != nil {
-		vd.debugPrintf("GetUint(address=0x%X) begin", address)
+		vd.debugPrintf("GetUintNA(address=0x%X) begin", address)
 		defer func() {
-			vd.debugPrintf("GetUint end value=%d err=%v", value, err)
+			vd.debugPrintf("GetUintNA end value=%d na=%v err=%v", value, na, err)
 		}()
 	}
 
@@ -105,15 +112,23 @@ func (vd *Vedirect) GetUint(address uint16) (value uint64, err error) {
 	}
 
 	value = littleEndianBytesToUint(rawValue)
+	na = isNAUint(rawValue)
 	return
 }
 
 // GetInt fetches the addressed register assuming it contains a signed integer of 1, 2, 4 or 8 bytes.
 func (vd *Vedirect) GetInt(address uint16) (value int64, err error) {
+	value, _, err = vd.GetIntNA(address)
+	return
+}
+
+// GetIntNA fetches the addressed register assuming it contains a signed integer of 1, 2, 4 or 8 bytes.
+// Returns na=true if the register contains the "not available" value (the maximum positive value, e.g. 0x7FFF for 16 bits).
+func (vd *Vedirect) GetIntNA(address uint16) (value int64, na bool, err error) {
 	if vd.cfg.DebugLogger != nil {
-		vd.debugPrintf("GetInt(address=0x%X) begin", address)
+		vd.debugPrintf("GetIntNA(address=0x%X) begin", address)
 		defer func() {
-			vd.debugPrintf("GetInt end value=%d err=%v", value, err)
+			vd.debugPrintf("GetIntNA end value=%d na=%v err=%v", value, na, err)
 		}()
 	}
 
@@ -123,6 +138,10 @@ func (vd *Vedirect) GetInt(address uint16) (value int64, err error) {
 	}
 
 	value, err = littleEndianBytesToInt(rawValue)
+	if err != nil {
+		return
+	}
+	na = isNAInt(rawValue)
 	return
 }
 

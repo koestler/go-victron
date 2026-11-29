@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 
 	"github.com/koestler/go-victron/veconst"
@@ -82,19 +83,26 @@ func (sa *RegisterApi) Close() error {
 }
 
 // ReadNumberRegister fetches a single number register and converts it to a float64.
+// When the device reports the register as "not available" (all bits set for unsigned numbers, the maximum positive
+// value for signed numbers), NaN is returned.
 func (sa *RegisterApi) ReadNumberRegister(r veregister.NumberRegisterStruct) (value float64, err error) {
+	var na bool
 	if r.Signed() {
 		var intValue int64
-		intValue, err = sa.Vd.GetInt(r.Address())
+		intValue, na, err = sa.Vd.GetIntNA(r.Address())
 		value = float64(intValue)
 	} else {
 		var intValue uint64
-		intValue, err = sa.Vd.GetUint(r.Address())
+		intValue, na, err = sa.Vd.GetUintNA(r.Address())
 		value = float64(intValue)
 	}
 
 	if err != nil {
 		return 0.0, fmt.Errorf("fetching number register '%s' failed: %w", r.Name(), err)
+	}
+
+	if na {
+		return math.NaN(), nil
 	}
 
 	value = value/float64(r.Factor()) + r.Offset()
