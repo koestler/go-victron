@@ -1,4 +1,7 @@
 // Package vedirect implements the VE.Direct serial protocol.
+//
+// A Vedirect instance is not safe for concurrent use. Callers must serialize
+// all calls on the same instance.
 package vedirect
 
 import (
@@ -9,7 +12,10 @@ import (
 	"time"
 )
 
-// IOPort is the interface for the underlying serial port. It is implemented by e.g. tarm/serial.
+// IOPort is the interface for the underlying serial port.
+// Every operation must return in finite time, even if the device is unresponsive
+// or disconnected. The implementation is responsible for enforcing timeouts on
+// operations that can block; vedirect does not set deadlines or interrupt port calls.
 type IOPort interface {
 	io.ReadWriteCloser
 	Flush() error
