@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
@@ -13,7 +14,8 @@ import (
 const commandTimeout = 250 * time.Millisecond
 
 // VeCommandGet fetches the addressed register and returns its raw value or an error.
-// Each try is bounded by commandTimeout. Retrying stops as soon as ctx is done.
+// Each try is bounded by commandTimeout. Malformed replies and timeouts are retried; transport errors, device errors
+// and a done ctx end the call immediately. The error of the last try is wrapped when giving up.
 func (vd *Vedirect) VeCommandGet(ctx context.Context, address uint16) (value []byte, err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("VeCommandGet(address=0x%X) begin", address)
@@ -33,6 +35,10 @@ func (vd *Vedirect) VeCommandGet(ctx context.Context, address uint16) (value []b
 		var rawValues []byte
 		rawValues, err = vd.VeCommand(ctx, VeCommandGet, address)
 		if err != nil {
+			// only protocol noise and lost replies are worth a retry; transport errors and a done ctx are terminal
+			if !errors.Is(err, ErrProtocol) && !errors.Is(err, ErrCommandTimeout) {
+				return
+			}
 			if try > 0 {
 				vd.debugPrintf("retry try=%d err=%v", try, err)
 			}
@@ -40,14 +46,14 @@ func (vd *Vedirect) VeCommandGet(ctx context.Context, address uint16) (value []b
 		}
 
 		if len(rawValues) < 3 {
-			err = fmt.Errorf("response too short, len(rawValues)=%d", len(rawValues))
+			err = fmt.Errorf("%w: response too short, len(rawValues)=%d", ErrProtocol, len(rawValues))
 			continue
 		}
 
 		// check address
 		responseAddress := uint16(littleEndianBytesToUint(rawValues[0:2]))
 		if address != responseAddress {
-			err = fmt.Errorf("address != responseAddress, 0x%X != 0x%X", address, responseAddress)
+			err = fmt.Errorf("%w: address != responseAddress, 0x%X != 0x%X", ErrProtocol, address, responseAddress)
 			if try > 0 {
 				vd.debugPrintf("retry try=%d err=%v", try, err)
 			}
@@ -96,7 +102,7 @@ func (vd *Vedirect) VeCommand(ctx context.Context, command VeCommand, address ui
 	}
 
 	if len(responseData) < 7 {
-		err = fmt.Errorf("responseData too short, len(responseData)=%d", len(responseData))
+		err = fmt.Errorf("%w: responseData too short, len(responseData)=%d", ErrProtocol, len(responseData))
 		return
 	}
 
@@ -104,7 +110,7 @@ func (vd *Vedirect) VeCommand(ctx context.Context, command VeCommand, address ui
 	var response VeResponse
 	s := string(responseData[0])
 	if i, e := strconv.ParseUint(s, 16, 8); e != nil {
-		err = fmt.Errorf("cannot parse response, address=0x%X, s=%q: %s", address, s, e)
+		err = fmt.Errorf("%w: cannot parse response, address=0x%X, s=%q: %v", ErrProtocol, address, s, e)
 		return
 	} else {
 		response = VeResponse(i)
@@ -112,14 +118,14 @@ func (vd *Vedirect) VeCommand(ctx context.Context, command VeCommand, address ui
 
 	expectedResponse := ResponseForCommand(command)
 	if expectedResponse != response {
-		err = fmt.Errorf("expectedResponse != response, 0x%X != 0x%X", expectedResponse, response)
+		err = fmt.Errorf("%w: expectedResponse != response, 0x%X != 0x%X", ErrProtocol, expectedResponse, response)
 		return
 	}
 
 	// extract data
 	hexData := responseData[1:]
 	if len(hexData)%2 != 0 {
-		err = fmt.Errorf("received an odd number of hex bytes, len(hexData)=%d", len(hexData))
+		err = fmt.Errorf("%w: received an odd number of hex bytes, len(hexData)=%d", ErrProtocol, len(hexData))
 		return
 	}
 
@@ -127,7 +133,7 @@ func (vd *Vedirect) VeCommand(ctx context.Context, command VeCommand, address ui
 	binData := make([]byte, numbBytes)
 
 	if n, e := hex.Decode(binData, hexData); e != nil || n != numbBytes {
-		err = fmt.Errorf("hex to bin conversion failed: n=%d, e=%s", n, e)
+		err = fmt.Errorf("%w: hex to bin conversion failed: n=%d, e=%v", ErrProtocol, n, e)
 		return
 	}
 
@@ -137,7 +143,7 @@ func (vd *Vedirect) VeCommand(ctx context.Context, command VeCommand, address ui
 
 	checksum := computeChecksum(byte(response), values)
 	if checksum != responseChecksum {
-		err = fmt.Errorf("checksum != responseChecksum, 0x%X != 0x%X", checksum, responseChecksum)
+		err = fmt.Errorf("%w: checksum != responseChecksum, 0x%X != 0x%X", ErrProtocol, checksum, responseChecksum)
 		return
 	}
 

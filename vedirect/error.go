@@ -11,6 +11,7 @@ var (
 	ErrorNotSupported   = errors.New("device responded with Not Supported")
 	ErrorParameterError = errors.New("device responded with Parameter Error")
 	ErrUnknownFlag      = errors.New("device responded with an unknown flag")
+	ErrProtocol         = errors.New("malformed VE.Direct response")
 	ErrCommandTimeout   = errors.New("VE.Direct Command timed out")
 )
 
