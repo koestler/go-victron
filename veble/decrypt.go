@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+
 	"github.com/koestler/go-victron/veconst"
 	"github.com/koestler/go-victron/velog"
 )
@@ -16,9 +17,14 @@ type DecryptedFrame struct {
 }
 
 var ErrInvalidEncryptionKey = errors.New("invalid encryption key")
+var ErrEncryptionKeyMismatch = errors.New("encryption key does not match the key used by the sender")
 
 func DecryptFrame(ef EncryptedFrame, encryptionKey []byte, l velog.Logger) (df DecryptedFrame, error error) {
 	l.Printf("decrypt frame len=%d, encryptedBytes=%x", len(ef.EncryptedBytes), ef.EncryptedBytes)
+
+	if len(encryptionKey) == 0 || encryptionKey[0] != ef.KeyByte {
+		return df, fmt.Errorf("%w: frame=0x%02X", ErrEncryptionKeyMismatch, ef.KeyByte)
+	}
 
 	// decrypt rawBytes using aes-ctr algorithm
 	// encryption key of config is fixed to 32 hex chars, so 16 bytes, so 128-bit AES is used here

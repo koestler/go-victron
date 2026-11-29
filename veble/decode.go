@@ -3,6 +3,8 @@ package veble
 import (
 	"encoding/binary"
 	"errors"
+	"fmt"
+
 	"github.com/koestler/go-victron/veconst"
 	"github.com/koestler/go-victron/velog"
 	"github.com/koestler/go-victron/veproduct"
@@ -12,16 +14,25 @@ type EncryptedFrame struct {
 	Product        veproduct.Product
 	RecordType     veconst.BleRecordType
 	IV             uint16
+	KeyByte        byte
 	EncryptedBytes []byte
 }
 
 var ErrInputTooShort = errors.New("inp too short")
+var ErrInvalidPrefix = errors.New("invalid prefix, expected a product advertisement (0x10)")
+
+// prefixProductAdvertisement is the first byte of a Victron product advertisement.
+const prefixProductAdvertisement = 0x10
 
 func DecodeFrame(rawBytes []byte, l velog.Logger) (ef EncryptedFrame, error error) {
 	l.Printf("decode frame len=%d, rawBytes=%x", len(rawBytes), rawBytes)
 
 	if len(rawBytes) < 9 {
 		return ef, ErrInputTooShort
+	}
+
+	if rawBytes[0] != prefixProductAdvertisement {
+		return ef, fmt.Errorf("%w: got 0x%02X", ErrInvalidPrefix, rawBytes[0])
 	}
 
 	// map rawBytes:
@@ -41,6 +52,7 @@ func DecodeFrame(rawBytes []byte, l velog.Logger) (ef EncryptedFrame, error erro
 	ef.IV = binary.LittleEndian.Uint16(nonce)
 
 	firstByteOfEncryptionKey := rawBytes[7]
+	ef.KeyByte = firstByteOfEncryptionKey
 	ef.EncryptedBytes = rawBytes[8:]
 
 	l.Printf(
