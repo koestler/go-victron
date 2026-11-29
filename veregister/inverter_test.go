@@ -41,7 +41,7 @@ func TestAppendInverter(t *testing.T) {
 		"Number: category=Battery settings, name=AlarmLowVoltageClear, description=Alarm Low Voltage Clear, sort=502, address=0x321, static=true, writable=false, signed=false, factor=100, offset=0.000000, unit=V",
 		"Number: category=Battery settings, name=VoltageRangeMin, description=Voltage Range Min, sort=503, address=0x2211, static=true, writable=false, signed=false, factor=100, offset=0.000000, unit=V",
 		"Number: category=Battery settings, name=VoltageRangeMax, description=Voltage Range Max, sort=504, address=0x2212, static=true, writable=false, signed=false, factor=100, offset=0.000000, unit=V",
-		"Enum: category=Dynamic Cutoff, name=InvProtUbatDynCutoffEnable, description=Dynamic Cutoff Enable, sort=600, address=0xEBBA, static=true, writable=false, enum=map[0:Disabled 1:Enabled]",
+		"Enum: category=Battery settings, name=InvProtUbatDynCutoffEnable, description=Dynamic Cutoff Enable, sort=600, address=0xEBBA, static=true, writable=false, enum=map[0:Disabled 1:Enabled]",
 		"Number: category=Battery settings, name=InvProtUbatDynCutoffFactor, description=Factor, sort=601, address=0xEBB7, static=true, writable=false, signed=false, factor=1, offset=0.000000, unit=",
 		"Number: category=Battery settings, name=InvProtUbatDynCutoffFactor2000, description=Factor 2000, sort=602, address=0xEBB5, static=true, writable=false, signed=false, factor=1, offset=0.000000, unit=",
 		"Number: category=Battery settings, name=InvProtUbatDynCutoffFactor250, description=Factor 250, sort=603, address=0xEBB3, static=true, writable=false, signed=false, factor=1, offset=0.000000, unit=",

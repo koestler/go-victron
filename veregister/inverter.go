@@ -482,11 +482,11 @@ func AppendInverterBatteryControl(rl *RegisterList) {
 	)
 }
 
-// AppendInverterDynamicCutoff appends the dynamic cutoff registers (category "Dynamic Cutoff" and related "Battery settings") to the given RegisterList.
+// AppendInverterDynamicCutoff appends the dynamic cutoff registers (category "Battery settings") to the given RegisterList.
 func AppendInverterDynamicCutoff(rl *RegisterList) {
 	rl.AppendEnumRegisterStruct(
 		newEnumRegisterStruct(
-			"Dynamic Cutoff",
+			"Battery settings",
 			"InvProtUbatDynCutoffEnable",
 			"Dynamic Cutoff Enable",
 			600,
