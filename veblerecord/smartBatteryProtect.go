@@ -15,7 +15,12 @@ import (
 // 56         | 7          | 0          | 16         | Input voltage         | 0.01 V  | -327.68 .. 327.66 V | 0x7FFF
 // 72         | 9          | 0          | 16         | Output voltage        | 0.01 V  | 0 .. 655.34 V       | 0xFFFF
 // 88         | 11         | 0          | 32         | Off reason            |         | 0 .. 0xFFFFFFFF     |
+//
+// The datasheet table of this record starts at bit 8 instead of 32, which is a typo. The layout above follows the
+// field order and sizes of the datasheet.
 
+// SmartBatteryProtectRecord holds the decoded record. DeviceState, OutputState and ErrorCode are raw values;
+// 0xFF means not available, which is exposed as NaN by NumberRegisters.
 type SmartBatteryProtectRecord struct {
 	DeviceState   uint8   `Description:"Device state"`   // TODO: decode state
 	OutputState   uint8   `Description:"Output state"`   // TODO: decode state
@@ -61,21 +66,21 @@ func (r SmartBatteryProtectRecord) NumberRegisters() []NumberRegister {
 				name:        "DeviceState",
 				description: "Device state",
 			},
-			value: float64(r.DeviceState),
+			value: naUint8(r.DeviceState),
 		},
 		{
 			Register: Register{
 				name:        "OutputState",
 				description: "Output state",
 			},
-			value: float64(r.OutputState),
+			value: naUint8(r.OutputState),
 		},
 		{
 			Register: Register{
 				name:        "ErrorCode",
 				description: "Error code",
 			},
-			value: float64(r.ErrorCode),
+			value: naUint8(r.ErrorCode),
 		},
 		{
 			Register: Register{

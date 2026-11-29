@@ -1,7 +1,6 @@
 package veblerecord
 
 import (
-	"encoding/binary"
 	"math"
 )
 
@@ -14,8 +13,8 @@ import (
 // 56         | 7          | 0          | 16         | IO status             |         |                     | 0x0000
 // 72         | 9          | 0          | 18         | Warnings/Alarms       |         |                     | 0x000000
 // 90         | 11         | 2          | 10         | SOC                   | 0.1%    | 0 .. 100%           | 0x3FF
-// 100        | 12         | 4          | 20         | Consumed Ah           | 0.1Ah   | -104.857 .. 0Ah     | 0xFFFFF
-// 120        | 15         | 0          | 7          | Temperature           | 1°C     | -40 .. 86 °C        | 0x7F
+// 100        | 12         | 4          | 20         | Consumed Ah (negated) | 0.1Ah   | -104.857 .. 0Ah     | 0xFFFFF
+// 120        | 15         | 0          | 7          | Temperature (-40 °C)  | 1°C     | -40 .. 86 °C        | 0x7F
 
 type LynxSmartBms struct {
 	Error          uint8   `Description:"Error"` // TODO: decode
@@ -30,52 +29,32 @@ type LynxSmartBms struct {
 }
 
 func DecodeLynxSmartBms(inp []byte) (ret LynxSmartBms, err error) {
-	if len(inp) < 16 {
+	if len(inp) < minLen(127) {
 		err = ErrInputTooShort
 		return
 	}
 
 	ret.Error = inp[0]
 
-	if v := binary.LittleEndian.Uint16(inp[1:3]); v != 0xFFFF {
+	if v := readBits(inp, 8, 16); v != 0xFFFF {
 		ret.TTG = float64(v) * 60
 	} else {
 		ret.TTG = math.NaN()
 	}
 
-	if v := binary.LittleEndian.Uint16(inp[3:5]); v != 0x7FFF {
-		ret.BatteryVoltage = float64(int16(v)) / 100
-	} else {
-		ret.BatteryVoltage = math.NaN()
-	}
+	ret.BatteryVoltage = signedField(inp, 24, 16, 0.01)
+	ret.BatteryCurrent = signedField(inp, 40, 16, 0.1)
+	ret.IoStatus = uint16(readBits(inp, 56, 16))
+	ret.WarningsAlarms = uint32(readBits(inp, 72, 18))
+	ret.SOC = unsignedField(inp, 90, 10, 0.1)
 
-	if v := binary.LittleEndian.Uint16(inp[5:7]); v != 0x7FFF {
-		ret.BatteryCurrent = float64(int16(v)) / 10
-	} else {
-		ret.BatteryCurrent = math.NaN()
-	}
-
-	ret.IoStatus = binary.LittleEndian.Uint16(inp[7:9])
-
-	ret.WarningsAlarms = binary.LittleEndian.Uint32(inp[9:13]) & 0x3FFFF
-
-	if v := (binary.LittleEndian.Uint16(inp[11:13]) >> 2) & 0x3FF; v != 0x3FF {
-		ret.SOC = float64(v) / 10
-	} else {
-		ret.SOC = math.NaN()
-	}
-
-	if v := (binary.LittleEndian.Uint32(inp[12:16]) >> 4) & 0xFFFFF; v != 0xFFFFF {
-		ret.ConsumedAh = float64(v) / 10
+	if v := readBits(inp, 100, 20); v != 0xFFFFF {
+		ret.ConsumedAh = -float64(v) / 10
 	} else {
 		ret.ConsumedAh = math.NaN()
 	}
 
-	if v := binary.LittleEndian.Uint16(inp[15:17]) & 0x7F; v != 0x7F {
-		ret.Temperature = float64(int16(v) - 40)
-	} else {
-		ret.Temperature = math.NaN()
-	}
+	ret.Temperature = temperatureField(inp, 120)
 
 	return
 }

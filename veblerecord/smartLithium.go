@@ -1,25 +1,26 @@
 package veblerecord
 
 import (
-	"encoding/binary"
 	"math"
 )
 
 // SmartLithium
 // Start bits | Start byte | Bit offset | Nr of bits | Meaning               | Units   | Range               | NA value
-// 0          | 0          | 0          | 32         | BMV flags             |         | 0 .. 0xFFFFFFFF     |
+// 0          | 0          | 0          | 32         | BMS flags             |         | 0 .. 0xFFFFFFFF     |
 // 32         | 4          | 0          | 16         | SmartLithium error    |         | 0 .. 0xFFFF         |
-// 48         | 6          | 0          | 7          | Cell 1                | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
-// 55         | 6          | 7          | 7          | Cell 2                | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
-// 62         | 7          | 6          | 7          | Cell 3                | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
-// 69         | 8          | 5          | 7          | Cell 4                | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
-// 76         | 9          | 4          | 7          | Cell 5                | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
-// 83         | 10         | 3          | 7          | Cell 6                | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
-// 90         | 11         | 2          | 7          | Cell 7                | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
-// 97         | 12         | 1          | 7          | Cell 8                | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
+// 48         | 6          | 0          | 7          | Cell 1 (+2.60 V)      | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
+// 55         | 6          | 7          | 7          | Cell 2 (+2.60 V)      | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
+// 62         | 7          | 6          | 7          | Cell 3 (+2.60 V)      | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
+// 69         | 8          | 5          | 7          | Cell 4 (+2.60 V)      | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
+// 76         | 9          | 4          | 7          | Cell 5 (+2.60 V)      | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
+// 83         | 10         | 3          | 7          | Cell 6 (+2.60 V)      | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
+// 90         | 11         | 2          | 7          | Cell 7 (+2.60 V)      | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
+// 97         | 12         | 1          | 7          | Cell 8 (+2.60 V)      | 0.01 V  | 2.60 .. 3.86 V      | 0x7F
 // 104        | 13         | 0          | 12         | Battery voltage       | 0.01 V  | 0 .. 40.94 V        | 0x0FFF
 // 116        | 14         | 4          | 4          | Balancer status       |         | 0 .. 15             | 0x0F
-// 120        | 15         | 0          | 7          | Battery temperature   | 1 °C    | -40 .. 86 °C        | 0x7F
+// 120        | 15         | 0          | 7          | Temperature (-40 °C)  | 1 °C    | -40 .. 86 °C        | 0x7F
+//
+// The datasheet lists the NA value of the cells as 0xFF, but the field is only 7 bits wide, so it is 0x7F.
 
 type SmartLithiumRecord struct {
 	BmvFlags           uint32  `Description:"BMV flags"`          // TODO: decode flags (no doc found)
@@ -38,42 +39,33 @@ type SmartLithiumRecord struct {
 }
 
 func DecodeSmartLithium(inp []byte) (ret SmartLithiumRecord, err error) {
-	if len(inp) < 16 {
+	if len(inp) < minLen(127) {
 		err = ErrInputTooShort
 		return
 	}
 
-	ret.BmvFlags = binary.LittleEndian.Uint32(inp[0:4])
-	ret.SmartLithiumError = binary.LittleEndian.Uint16(inp[4:6])
+	ret.BmvFlags = uint32(readBits(inp, 0, 32))
+	ret.SmartLithiumError = uint16(readBits(inp, 32, 16))
 
-	ret.Cell1 = decodeCellVoltage(inp, 6, 0)
-	ret.Cell2 = decodeCellVoltage(inp, 6, 7)
-	ret.Cell3 = decodeCellVoltage(inp, 7, 6)
-	ret.Cell4 = decodeCellVoltage(inp, 8, 5)
-	ret.Cell5 = decodeCellVoltage(inp, 9, 4)
-	ret.Cell6 = decodeCellVoltage(inp, 10, 3)
-	ret.Cell7 = decodeCellVoltage(inp, 11, 2)
-	ret.Cell8 = decodeCellVoltage(inp, 12, 1)
+	ret.Cell1 = decodeCellVoltage(inp, 48)
+	ret.Cell2 = decodeCellVoltage(inp, 55)
+	ret.Cell3 = decodeCellVoltage(inp, 62)
+	ret.Cell4 = decodeCellVoltage(inp, 69)
+	ret.Cell5 = decodeCellVoltage(inp, 76)
+	ret.Cell6 = decodeCellVoltage(inp, 83)
+	ret.Cell7 = decodeCellVoltage(inp, 90)
+	ret.Cell8 = decodeCellVoltage(inp, 97)
 
-	if v := binary.LittleEndian.Uint16(inp[13:15]); v != 0x0FFF {
-		ret.BatteryVoltage = float64(v) / 100
-	} else {
-		ret.BatteryVoltage = math.NaN()
-	}
-
-	ret.BalancerStatus = inp[14] >> 4 & 0x0F
-
-	if v := inp[15] & 0x7F; v != 0x7F {
-		ret.BatteryTemperature = float64(int8(v))
-	} else {
-		ret.BatteryTemperature = math.NaN()
-	}
+	ret.BatteryVoltage = unsignedField(inp, 104, 12, 0.01)
+	ret.BalancerStatus = uint8(readBits(inp, 116, 4))
+	ret.BatteryTemperature = temperatureField(inp, 120)
 
 	return
 }
 
-func decodeCellVoltage(inp []byte, startByte, bitOffset int) float64 {
-	if v := (binary.LittleEndian.Uint16(inp[startByte:startByte+2]) >> bitOffset) & 0x7F; v != 0x7F {
+// decodeCellVoltage decodes a 7 bit cell voltage: 0x00 means <= 2.60V, 0x7E means >= 3.86V, 0x7F is not available.
+func decodeCellVoltage(inp []byte, start int) float64 {
+	if v := readBits(inp, start, 7); v != 0x7F {
 		return float64(v)/100 + 2.6
 	}
 	return math.NaN()

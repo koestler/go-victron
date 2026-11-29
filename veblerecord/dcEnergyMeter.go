@@ -1,7 +1,6 @@
 package veblerecord
 
 import (
-	"encoding/binary"
 	"github.com/koestler/go-victron/veconst"
 	"math"
 )
@@ -14,7 +13,10 @@ import (
 // 48         | 6          | 0          | 16         | Aux voltage           | 0.01V   | -327.68 .. 327.64 V |
 // 48         | 6          | 0          | 16         | Temperature           | 0.01K   | 0 .. 655.34 K       |
 // 64         | 8          | 0          | 2          | Aux input             |         | 0 .. 3              | 0x03
-// 66         | 8          | 2          | 22         | Battery current       | 0.001A  | -4194 .. 4194 A     | 0x3FFFFF
+// 66         | 8          | 2          | 22         | Battery current       | 0.001A  | -4194 .. 4194 A     | 0x3FFFFF (datasheet), 0x1FFFFF (sent by devices)
+//
+// The battery current is a signed (two's complement) 22 bit value.
+// The aux input is 0 = aux voltage, 2 = temperature, 3 = none. AuxVoltage and Temperature are NaN if not applicable.
 
 type DcEnergyMeterRecord struct {
 	BmvMonitorMode int16                        `Description:"BMV monitor mode"` // TODO: decode
@@ -27,42 +29,28 @@ type DcEnergyMeterRecord struct {
 }
 
 func DecodeDcEnergyMeter(inp []byte) (ret DcEnergyMeterRecord, err error) {
-	if len(inp) < 12 {
+	if len(inp) < minLen(88) {
 		err = ErrInputTooShort
 		return
 	}
 
-	ret.BmvMonitorMode = int16(binary.LittleEndian.Uint16(inp[0:2]))
+	ret.BmvMonitorMode = int16(readBits(inp, 0, 16))
+	ret.BatteryVoltage = signedField(inp, 16, 16, 0.01)
+	ret.AlarmReason = uint16(readBits(inp, 32, 16))
 
-	if v := binary.LittleEndian.Uint16(inp[2:4]); v != 0x7FFF {
-		ret.BatteryVoltage = float64(int16(v)) / 100
-	} else {
-		ret.BatteryVoltage = math.NaN()
-	}
-
-	ret.AlarmReason = binary.LittleEndian.Uint16(inp[4:6])
-
-	ret.AuxMode = veconst.DcEnergyMeterAuxMode(inp[8] & 0x3)
+	ret.AuxMode = veconst.DcEnergyMeterAuxMode(readBits(inp, 64, 2))
+	ret.AuxVoltage = math.NaN()
+	ret.Temperature = math.NaN()
 	switch ret.AuxMode {
 	case veconst.DcEnergyMeterAuxModeAuxVoltage:
-		if v := binary.LittleEndian.Uint16(inp[6:8]); v != 0x7FFF {
-			ret.AuxVoltage = float64(int16(v)) / 100
-		} else {
-			ret.AuxVoltage = math.NaN()
-		}
+		ret.AuxVoltage = signedField(inp, 48, 16, 0.01)
 	case veconst.DcEnergyMeterAuxModeTemperature:
-		if v := binary.LittleEndian.Uint16(inp[6:8]); v != 0xFFFF {
+		if v := readBits(inp, 48, 16); v != 0xFFFF {
 			ret.Temperature = float64(v) / 100
-		} else {
-			ret.Temperature = math.NaN()
 		}
 	}
 
-	if v := (binary.LittleEndian.Uint32(inp[8:12]) >> 2) & 0x3FFFFF; v != 0x3FFFFF {
-		ret.BatteryCurrent = float64(int32(v)) / 1000
-	} else {
-		ret.BatteryCurrent = math.NaN()
-	}
+	ret.BatteryCurrent = signedField(inp, 66, 22, 0.001, 0x3FFFFF)
 
 	return
 }

@@ -1,17 +1,14 @@
 package veblerecord
 
-import (
-	"encoding/binary"
-	"math"
-)
-
 // GX-Device
 // Start bits | Start byte | Bit offset | Nr of bits | Meaning               | Units   | Range               | NA value
 // 0          | 0          | 0          | 16         | Battery voltage       | 0.01V   | 0 .. 655.34 V       | 0xFFFF
 // 16         | 2          | 0          | 20         | PV power              | 1W      | 0 .. 1 MW           | 0xFFFFF
 // 36         | 4          | 4          | 7          | SOC                   | 1%      | 0 .. 100%           | 0x7F
-// 43         | 5          | 3          | 21         | Battery power         | 1W      | -1 .. 1 MW          | 0x0FFFFF
-// 64         | 8          | 0          | 21         | DC power              | 1W      | -1 .. 1 MW          | 0x0FFFFF
+// 43         | 5          | 3          | 21         | Battery power (signed)| 1W      | -1 .. 1 MW          | 0x0FFFFF
+// 64         | 8          | 0          | 21         | DC power (signed)     | 1W      | -1 .. 1 MW          | 0x0FFFFF
+//
+// The datasheet marks the layout of this record as "still to be determined".
 
 type GxDeviceRecord struct {
 	BatteryVoltage float64 `Description:"Battery voltage" Unit:"V"`
@@ -22,36 +19,16 @@ type GxDeviceRecord struct {
 }
 
 func DecodeGxDevice(inp []byte) (ret GxDeviceRecord, err error) {
-	if len(inp) < 11 {
+	if len(inp) < minLen(85) {
 		err = ErrInputTooShort
 		return
 	}
 
-	if v := binary.LittleEndian.Uint16(inp[0:2]); v != 0xFFFF {
-		ret.BatteryVoltage = float64(v) / 100
-	} else {
-		ret.BatteryVoltage = math.NaN()
-	}
-	if v := binary.LittleEndian.Uint32(inp[2:6]) & 0x0FFFFF; v != 0x0FFFFF {
-		ret.PvPower = float64(v)
-	} else {
-		ret.PvPower = math.NaN()
-	}
-	if v := (binary.LittleEndian.Uint16(inp[4:6]) >> 4) & 0x7F; v != 0x7F {
-		ret.SOC = float64(v)
-	} else {
-		ret.SOC = math.NaN()
-	}
-	if v := (binary.LittleEndian.Uint32(inp[5:9]) >> 3) & 0x0FFFFF; v != 0x0FFFFF {
-		ret.BatteryPower = float64(int32(v))
-	} else {
-		ret.BatteryPower = math.NaN()
-	}
-	if v := binary.LittleEndian.Uint32(inp[12:15]); v != 0x0FFFFF {
-		ret.DcPower = float64(int32(v))
-	} else {
-		ret.DcPower = math.NaN()
-	}
+	ret.BatteryVoltage = unsignedField(inp, 0, 16, 0.01)
+	ret.PvPower = unsignedField(inp, 16, 20, 1)
+	ret.SOC = unsignedField(inp, 36, 7, 1)
+	ret.BatteryPower = signedField(inp, 43, 21, 1)
+	ret.DcPower = signedField(inp, 64, 21, 1)
 	return
 }
 

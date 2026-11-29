@@ -1,9 +1,7 @@
 package veblerecord
 
 import (
-	"encoding/binary"
 	"github.com/koestler/go-victron/veconst"
-	"math"
 )
 
 // Multi RS
@@ -11,7 +9,7 @@ import (
 // 0          | 0          | 0          | 8          | Device state          |         | 0 .. 0xFE           | 0xFF
 // 8          | 1          | 0          | 8          | Charger error         |         | 0 .. 0xFE           | 0xFF
 // 16         | 2          | 0          | 16         | Battery current       | 0.1A    | -3276.8 .. 3276.6 A | 0x7FFF
-// 32         | 4          | 0          | 14         | Battery voltage       | 0.1V    | 0 .. 163.83 V       | 0x3FFF
+// 32         | 4          | 0          | 14         | Battery voltage       | 0.01V   | 0 .. 163.83 V       | 0x3FFF
 // 46         | 5          | 6          | 2          | Active AC in          |         | 0 .. 3              | 0x3
 // 48         | 6          | 0          | 16         | Active AC in power    | 1W      | -32768 .. 32766 W   | 0x7FFF
 // 64         | 8          | 0          | 16         | AC out power          | 1W      | -32768 .. 32766 W   | 0x7FFF
@@ -31,7 +29,7 @@ type MultiRsRecord struct {
 }
 
 func DecodeMultiRs(inp []byte) (ret MultiRsRecord, err error) {
-	if len(inp) < 13 {
+	if len(inp) < minLen(112) {
 		err = ErrInputTooShort
 		return
 	}
@@ -50,43 +48,13 @@ func DecodeMultiRs(inp []byte) (ret MultiRsRecord, err error) {
 		ret.ChargerError = v
 	}
 
-	if v := binary.LittleEndian.Uint16(inp[2:4]); v != 0x7FFF {
-		ret.BatteryCurrent = float64(int16(v)) / 10
-	} else {
-		ret.BatteryCurrent = math.NaN()
-	}
-
-	if v := binary.LittleEndian.Uint16(inp[4:6]) & 0x3FFF; v != 0x3FFF {
-		ret.BatteryVoltage = float64(v) / 10
-	} else {
-		ret.BatteryVoltage = math.NaN()
-	}
-
-	ret.ActiveAcIn = veconst.MultiRsActiveInput((inp[5] >> 6) & 0x3)
-
-	if v := binary.LittleEndian.Uint16(inp[6:8]); v != 0x7FFF {
-		ret.ActiveAcInPower = float64(int16(v))
-	} else {
-		ret.ActiveAcInPower = math.NaN()
-	}
-
-	if v := binary.LittleEndian.Uint16(inp[8:10]); v != 0x7FFF {
-		ret.AcOutPower = float64(int16(v))
-	} else {
-		ret.AcOutPower = math.NaN()
-	}
-
-	if v := binary.LittleEndian.Uint16(inp[10:12]); v != 0xFFFF {
-		ret.PvPower = float64(v)
-	} else {
-		ret.PvPower = math.NaN()
-	}
-
-	if v := binary.LittleEndian.Uint16(inp[12:14]); v != 0xFFFF {
-		ret.YieldToday = float64(v) * 10
-	} else {
-		ret.YieldToday = math.NaN()
-	}
+	ret.BatteryCurrent = signedField(inp, 16, 16, 0.1)
+	ret.BatteryVoltage = unsignedField(inp, 32, 14, 0.01)
+	ret.ActiveAcIn = veconst.MultiRsActiveInput(readBits(inp, 46, 2))
+	ret.ActiveAcInPower = signedField(inp, 48, 16, 1)
+	ret.AcOutPower = signedField(inp, 64, 16, 1)
+	ret.PvPower = unsignedField(inp, 80, 16, 1)
+	ret.YieldToday = unsignedField(inp, 96, 16, 10)
 
 	return
 }

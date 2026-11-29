@@ -1,9 +1,7 @@
 package veblerecord
 
 import (
-	"encoding/binary"
 	"github.com/koestler/go-victron/veconst"
-	"math"
 )
 
 // AC Charger
@@ -16,8 +14,10 @@ import (
 // 53         | 6          | 5          | 11         | Battery current 2     | 0.1A    | 0 .. 204.6 A        | 0x7FF
 // 64         | 8          | 0          | 13         | Battery voltage 3     | 0.01V   | 0 .. 81.90 V        | 0x1FFF
 // 77         | 9          | 5          | 11         | Battery current 3     | 0.1A    | 0 .. 204.6 A        | 0x7FF
-// 88         | 11         | 0          | 7          | Temperature           | 1°C     | -40 .. 86 °C        | 0x7F
+// 88         | 11         | 0          | 7          | Temperature (-40 °C)  | 1°C     | -40 .. 86 °C        | 0x7F
 // 95         | 11         | 7          | 9          | AC Current            | 0.1A    | 0 .. 51.0 A         | 0x1FF
+//
+// The datasheet marks the layout of this record as "still to be determined".
 
 type AcChargerRecord struct {
 	DeviceState     veconst.SolarChargerState `Description:"Device state"`
@@ -33,7 +33,7 @@ type AcChargerRecord struct {
 }
 
 func DecodeAcCharger(inp []byte) (ret AcChargerRecord, err error) {
-	if len(inp) < 12 {
+	if len(inp) < minLen(104) {
 		err = ErrInputTooShort
 		return
 	}
@@ -51,46 +51,14 @@ func DecodeAcCharger(inp []byte) (ret AcChargerRecord, err error) {
 		ret.ChargerError = v
 	}
 
-	if v := binary.LittleEndian.Uint16(inp[2:4]) & 0x1FFF; v != 0x1FFF {
-		ret.BatteryVoltage1 = float64(v) / 100
-	} else {
-		ret.BatteryVoltage1 = math.NaN()
-	}
-	if v := (binary.LittleEndian.Uint16(inp[3:5]) << 5) & 0x7FF; v != 0x7FF {
-		ret.BatteryCurrent1 = float64(v) / 10
-	} else {
-		ret.BatteryCurrent1 = math.NaN()
-	}
-	if v := binary.LittleEndian.Uint16(inp[5:7]); v != 0x1FFF {
-		ret.BatteryVoltage2 = float64(v) / 100
-	} else {
-		ret.BatteryVoltage2 = math.NaN()
-	}
-	if v := (binary.LittleEndian.Uint16(inp[6:8]) << 5) & 0x7FF; v != 0x7FF {
-		ret.BatteryCurrent2 = float64(v) / 10
-	} else {
-		ret.BatteryCurrent2 = math.NaN()
-	}
-	if v := binary.LittleEndian.Uint16(inp[8:10]); v != 0x1FFF {
-		ret.BatteryVoltage3 = float64(v) / 100
-	} else {
-		ret.BatteryVoltage3 = math.NaN()
-	}
-	if v := (binary.LittleEndian.Uint16(inp[9:11]) << 5) & 0x7FF; v != 0x7FF {
-		ret.BatteryCurrent3 = float64(v) / 10
-	} else {
-		ret.BatteryCurrent3 = math.NaN()
-	}
-	if v := binary.LittleEndian.Uint16(inp[11:13]) & 0x7F; v != 0x7F {
-		ret.Temperature = float64(int16(v) - 40)
-	} else {
-		ret.Temperature = math.NaN()
-	}
-	if v := (binary.LittleEndian.Uint16(inp[11:13]) << 7) & 0x1FF; v != 0x1FF {
-		ret.AcCurrent = float64(v) / 10
-	} else {
-		ret.AcCurrent = math.NaN()
-	}
+	ret.BatteryVoltage1 = unsignedField(inp, 16, 13, 0.01)
+	ret.BatteryCurrent1 = unsignedField(inp, 29, 11, 0.1)
+	ret.BatteryVoltage2 = unsignedField(inp, 40, 13, 0.01)
+	ret.BatteryCurrent2 = unsignedField(inp, 53, 11, 0.1)
+	ret.BatteryVoltage3 = unsignedField(inp, 64, 13, 0.01)
+	ret.BatteryCurrent3 = unsignedField(inp, 77, 11, 0.1)
+	ret.Temperature = temperatureField(inp, 88)
+	ret.AcCurrent = unsignedField(inp, 95, 9, 0.1)
 	return
 }
 

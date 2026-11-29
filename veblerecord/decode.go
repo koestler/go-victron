@@ -2,6 +2,7 @@ package veblerecord
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/koestler/go-victron/veconst"
 )
@@ -10,6 +11,8 @@ var ErrUnsupportedRecordType = errors.New("unsupported record type")
 
 func Decode(recordType veconst.BleRecordType, decryptedBytes []byte) (Registers, error) {
 	switch recordType {
+	case veconst.BleTestRecord:
+		return DecodeTestRecord(decryptedBytes)
 	case veconst.BleSolarCharger:
 		return DecodeSolarCharger(decryptedBytes)
 	case veconst.BleBatteryMonitor:
@@ -37,6 +40,6 @@ func Decode(recordType veconst.BleRecordType, decryptedBytes []byte) (Registers,
 	case veconst.BleDCEnergyMeter:
 		return DecodeDcEnergyMeter(decryptedBytes)
 	default:
-		return nil, ErrUnsupportedRecordType
+		return nil, fmt.Errorf("%w: 0x%02x", ErrUnsupportedRecordType, uint8(recordType))
 	}
 }
