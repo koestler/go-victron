@@ -17,7 +17,7 @@ var InverterFrequencyFactory InverterFrequencyFactoryType
 func (f InverterFrequencyFactoryType) New(v uint8) (InverterFrequency, error) {
 	s := InverterFrequency(v)
 	if _, ok := inverterFrequencyMap[s]; !ok {
-		return InverterFrequency(invalidEnumIdx), ErrInvalidEnumIdx
+		return InverterFrequency60Hz, ErrInvalidEnumIdx
 	}
 	return s, nil
 }

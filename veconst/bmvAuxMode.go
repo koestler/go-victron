@@ -21,7 +21,7 @@ var BmvAuxModeFactory BmvAuxModeFactoryType
 func (f BmvAuxModeFactoryType) New(v uint8) (BmvAuxMode, error) {
 	s := BmvAuxMode(v)
 	if _, ok := bmvAuxModeMap[s]; !ok {
-		return BmvAuxMode(invalidEnumIdx), ErrInvalidEnumIdx
+		return BmvAuxModeDisabled, ErrInvalidEnumIdx
 	}
 	return s, nil
 }

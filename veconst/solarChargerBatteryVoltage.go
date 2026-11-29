@@ -23,7 +23,7 @@ var SolarChargerBatteryVoltageFactory SolarChargerBatteryVoltageFactoryType
 func (f SolarChargerBatteryVoltageFactoryType) New(v uint8) (SolarChargerBatteryVoltage, error) {
 	s := SolarChargerBatteryVoltage(v)
 	if _, ok := solarChargerBatteryVoltageMap[s]; !ok {
-		return SolarChargerBatteryVoltage(invalidEnumIdx), ErrInvalidEnumIdx
+		return SolarChargerBatteryVoltageAutoDetect, ErrInvalidEnumIdx
 	}
 	return s, nil
 }

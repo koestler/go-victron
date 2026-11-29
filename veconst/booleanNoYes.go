@@ -17,7 +17,7 @@ var BooleanNoYesFactory BooleanNoYesFactoryType
 func (f BooleanNoYesFactoryType) New(v uint8) (BooleanNoYes, error) {
 	s := BooleanNoYes(v)
 	if _, ok := booleanNoYesMap[s]; !ok {
-		return BooleanNoYes(invalidEnumIdx), ErrInvalidEnumIdx
+		return BooleanNo, ErrInvalidEnumIdx
 	}
 	return s, nil
 }

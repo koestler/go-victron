@@ -18,10 +18,6 @@ type EnumFactory interface {
 
 var ErrInvalidEnumIdx = errors.New("enum value does not exist")
 
-// invalidEnumIdx is returned together with ErrInvalidEnumIdx by the enum factories that have no explicit unknown value.
-// It is not a member of any enum, so its String() method returns an empty string.
-const invalidEnumIdx = math.MaxUint8
-
 type Field interface {
 	Idx() int
 	String() string
