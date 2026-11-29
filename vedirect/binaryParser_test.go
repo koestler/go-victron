@@ -9,6 +9,8 @@ func TestLittleEndianBytesToUint(t *testing.T) {
 	}{
 		{[]byte{0x00, 0x00}, 0},
 		{[]byte{0x01, 0x00}, 1},
+		{[]byte{0x01, 0x00, 0x00}, 1},
+		{[]byte{0xFF, 0xFF, 0xFF}, 16777215},
 		{[]byte{0x01, 0x00, 0x00, 0x00}, 1},
 		{[]byte{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 1},
 		{[]byte{0x00, 0x01}, 256},
@@ -32,6 +34,10 @@ func TestLittleEndianBytesToInt(t *testing.T) {
 		{[]byte{0x00, 0x00}, 0},
 		{[]byte{0x01}, 1},
 		{[]byte{0x01, 0x00}, 1},
+		{[]byte{0x01, 0x00, 0x00}, 1},
+		{[]byte{0xFF, 0xFF, 0xFF}, -1},
+		{[]byte{0x00, 0x00, 0x80}, -8388608},
+		{[]byte{0xFF, 0xFF, 0x7F}, 8388607},
 		{[]byte{0x01, 0x00, 0x00, 0x00}, 1},
 		{[]byte{0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, 1},
 		{[]byte{0x00, 0x01}, 256},
@@ -51,8 +57,8 @@ func TestLittleEndianBytesToInt(t *testing.T) {
 		}
 	}
 
-	if _, err := littleEndianBytesToInt([]byte{0x01, 0x00, 0x00}); err == nil {
-		t.Errorf("expect error for length=3")
+	if _, err := littleEndianBytesToInt([]byte{0x01, 0x00, 0x00, 0x00, 0x00}); err == nil {
+		t.Errorf("expect error for length=5")
 	}
 }
 
@@ -70,8 +76,8 @@ func TestIsNA(t *testing.T) {
 		{[]byte{0xFF, 0xFF}, true, false},
 		{[]byte{0xFF, 0x7F}, false, true},
 		{[]byte{0x7F, 0xFF}, false, false},
-		{[]byte{0xFF, 0xFF, 0xFF}, false, false},
-		{[]byte{0xFF, 0xFF, 0x7F}, false, false},
+		{[]byte{0xFF, 0xFF, 0xFF}, true, false},
+		{[]byte{0xFF, 0xFF, 0x7F}, false, true},
 		{[]byte{0xFF, 0xFF, 0xFF, 0xFF}, true, false},
 		{[]byte{0xFF, 0xFF, 0xFF, 0x7F}, false, true},
 		{[]byte{0xFE, 0xFF, 0xFF, 0x7F}, false, false},
@@ -88,6 +94,22 @@ func TestIsNA(t *testing.T) {
 		}
 		if got := isNAInt(test.inp); got != test.expectI {
 			t.Errorf("isNAInt(%x) = %v, expected %v", test.inp, got, test.expectI)
+		}
+	}
+}
+
+func TestValidateUintLength(t *testing.T) {
+	for n := 0; n <= 9; n++ {
+		err := validateUintLength(make([]byte, n))
+		switch n {
+		case 1, 2, 3, 4, 8:
+			if err != nil {
+				t.Errorf("length=%d: unexpected error %v", n, err)
+			}
+		default:
+			if err == nil {
+				t.Errorf("length=%d: expected error", n)
+			}
 		}
 	}
 }

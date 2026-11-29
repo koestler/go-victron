@@ -107,13 +107,13 @@ func (vd *Vedirect) GetDeviceId(ctx context.Context) (deviceId uint16, err error
 	return
 }
 
-// GetUint fetches the addressed register assuming it contains an unsigned integer of 1, 2, 4 or 8 bytes.
+// GetUint fetches the addressed register assuming it contains an unsigned integer of 1, 2, 3, 4 or 8 bytes.
 func (vd *Vedirect) GetUint(ctx context.Context, address uint16) (value uint64, err error) {
 	value, _, err = vd.GetUintNA(ctx, address)
 	return
 }
 
-// GetUintNA fetches the addressed register assuming it contains an unsigned integer of 1, 2, 4 or 8 bytes.
+// GetUintNA fetches the addressed register assuming it contains an unsigned integer of 1, 2, 3, 4 or 8 bytes.
 // Returns na=true if the register contains the "not available" value (all bits set, e.g. 0xFFFF for 16 bits).
 func (vd *Vedirect) GetUintNA(ctx context.Context, address uint16) (value uint64, na bool, err error) {
 	if vd.cfg.DebugLogger != nil {
@@ -128,18 +128,22 @@ func (vd *Vedirect) GetUintNA(ctx context.Context, address uint16) (value uint64
 		return
 	}
 
+	if err = validateUintLength(rawValue); err != nil {
+		return
+	}
+
 	value = littleEndianBytesToUint(rawValue)
 	na = isNAUint(rawValue)
 	return
 }
 
-// GetInt fetches the addressed register assuming it contains a signed integer of 1, 2, 4 or 8 bytes.
+// GetInt fetches the addressed register assuming it contains a signed integer of 1, 2, 3, 4 or 8 bytes.
 func (vd *Vedirect) GetInt(ctx context.Context, address uint16) (value int64, err error) {
 	value, _, err = vd.GetIntNA(ctx, address)
 	return
 }
 
-// GetIntNA fetches the addressed register assuming it contains a signed integer of 1, 2, 4 or 8 bytes.
+// GetIntNA fetches the addressed register assuming it contains a signed integer of 1, 2, 3, 4 or 8 bytes.
 // Returns na=true if the register contains the "not available" value (the maximum positive value, e.g. 0x7FFF for 16 bits).
 func (vd *Vedirect) GetIntNA(ctx context.Context, address uint16) (value int64, na bool, err error) {
 	if vd.cfg.DebugLogger != nil {
