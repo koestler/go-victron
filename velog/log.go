@@ -1,8 +1,11 @@
 package velog
 
-import "log"
+import (
+	"fmt"
+	"log"
+)
 
-// Logger is the interface for a logger. It is implemented by e.g. velog.Logger.
+// Logger is the interface for a logger. It is implemented by e.g. DefaultLogger and *log.Logger.
 type Logger interface {
 	Printf(format string, a ...any)
 }
@@ -16,5 +19,5 @@ type DefaultLogger struct {
 }
 
 func (l DefaultLogger) Printf(format string, a ...any) {
-	log.Printf(l.Prefix+format, a...)
+	log.Print(l.Prefix + fmt.Sprintf(format, a...))
 }
