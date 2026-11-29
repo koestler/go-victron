@@ -1,7 +1,6 @@
 package veble
 
 import (
-	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
 	"encoding/binary"
@@ -28,11 +27,8 @@ func DecryptFrame(ef EncryptedFrame, encryptionKey []byte, l velog.Logger) (df D
 		return df, fmt.Errorf("%w: %s", ErrInvalidEncryptionKey, err)
 	}
 
-	paddedEncryptedBytes := PKCS7Padding(ef.EncryptedBytes, block.BlockSize())
-
-	l.Printf("paddedEncryptedBytes=%x, len=%d", paddedEncryptedBytes, len(paddedEncryptedBytes))
-
-	df.DecryptedBytes = make([]byte, len(paddedEncryptedBytes))
+	// CTR is a stream cipher: no padding is needed and the output has exactly the length of the ciphertext
+	df.DecryptedBytes = make([]byte, len(ef.EncryptedBytes))
 
 	// iv needs to be 16 bytes for 128-bit AES, use nonce and pad with 0
 	ivBytes := make([]byte, 16)
@@ -41,16 +37,10 @@ func DecryptFrame(ef EncryptedFrame, encryptionKey []byte, l velog.Logger) (df D
 	l.Printf("iv=%d, ivBytes=%x, len=%d", ef.IV, ivBytes, len(ivBytes))
 
 	ctrStream := cipher.NewCTR(block, ivBytes)
-	ctrStream.XORKeyStream(df.DecryptedBytes, paddedEncryptedBytes)
+	ctrStream.XORKeyStream(df.DecryptedBytes, ef.EncryptedBytes)
 
 	l.Printf("decryptedBytes=%x, len=%d", df.DecryptedBytes, len(df.DecryptedBytes))
 
 	df.RecordType = ef.RecordType
 	return df, nil
-}
-
-func PKCS7Padding(ciphertext []byte, blockSize int) []byte {
-	padding := blockSize - len(ciphertext)%blockSize
-	padText := bytes.Repeat([]byte{byte(padding)}, padding)
-	return append(ciphertext, padText...)
 }
