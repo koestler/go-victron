@@ -11,21 +11,17 @@ A Go implementation of Victron Energy's VE.Direct and BLE protocols.
 ## Usage
 See https://pkg.go.dev/github.com/koestler/go-victron for documentation.
 
-To install the cli run:
-```bash
-go install github.com/koestler/go-victron/vecli@latest
-```
+A simple command line tool to try out the library lives in a separate repository:
+https://github.com/koestler/go-victron-cli. It is only meant for quick testing and playing around.
+
+A full-fledged client with MQTT and HTTP interfaces is available at
+https://github.com/koestler/go-iotdevice.
 
 ## Development
 
 Install local dependencies / build tools:
 ```bash
 go install honnef.co/go/tools/cmd/staticcheck@latest
-```
-
-Run the cli:
-```bash
-go run vecli/main.go
 ```
 
 Build, test, and audit the code:

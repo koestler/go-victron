@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- The `vecli` debug tool moved to https://github.com/koestler/go-victron-cli. This repository is now a pure library.
+
 ## 0.4.0
 - Veproduct: renamed SmartSolarMPPT70_10rev2 (0xA074), PhoenixInverter{12V,24V,48V}{1600,2000,3000}VA230V
 - Veproduct: Add various new BlueSolarMPPT devices, add TypeOrionXS 
