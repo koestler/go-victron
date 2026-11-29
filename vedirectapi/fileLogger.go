@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"sync"
 )
 
 // FileLogger implements the vedirect.Logger interface and simply writes all log lines to a file.
@@ -15,8 +16,9 @@ import (
 //	}
 //	defer logger.Close()
 type FileLogger struct {
-	f *os.File
-	w *bufio.Writer
+	mu sync.Mutex
+	f  *os.File
+	w  *bufio.Writer
 }
 
 // NewFileLogger creates a new FileLogger instance.
@@ -31,6 +33,8 @@ func NewFileLogger(path string) (*FileLogger, error) {
 
 // Println writes the given values to the log file.
 func (l *FileLogger) Println(v ...any) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	_, err := fmt.Fprintln(l.w, v...)
 	if err != nil {
 		fmt.Printf("error writing to io log: %s\n", err)
@@ -39,6 +43,8 @@ func (l *FileLogger) Println(v ...any) {
 
 // Close flushes the log file and closes it.
 func (l *FileLogger) Close() error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
 	flushErr := l.w.Flush()
 	if err := l.f.Close(); err != nil {
 		return err
