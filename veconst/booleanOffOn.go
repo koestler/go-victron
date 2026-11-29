@@ -13,6 +13,10 @@ var BooleanOffOnFactory BooleanOffOnFactoryType
 
 func (BooleanOffOnFactoryType) New(v uint8) BooleanOffOn { return BooleanOffOn(v) }
 
+func (BooleanOffOnFactoryType) NewEnum(v int) Enum {
+	return BooleanOffOn(v)
+}
+
 func (BooleanOffOnFactoryType) List() []BooleanOffOn {
 	return []BooleanOffOn{BooleanOff, BooleanOn}
 }

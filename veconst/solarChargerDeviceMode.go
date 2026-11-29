@@ -16,6 +16,10 @@ func (SolarChargerDeviceModeFactoryType) New(v uint8) SolarChargerDeviceMode {
 	return SolarChargerDeviceMode(v)
 }
 
+func (SolarChargerDeviceModeFactoryType) NewEnum(v int) Enum {
+	return SolarChargerDeviceMode(v)
+}
+
 func (SolarChargerDeviceModeFactoryType) List() []SolarChargerDeviceMode {
 	return []SolarChargerDeviceMode{
 		SolarChargerDeviceModeOff,

@@ -13,6 +13,10 @@ var BooleanFalseTrueFactory BooleanFalseTrueFactoryType
 
 func (BooleanFalseTrueFactoryType) New(v uint8) BooleanFalseTrue { return BooleanFalseTrue(v) }
 
+func (BooleanFalseTrueFactoryType) NewEnum(v int) Enum {
+	return BooleanFalseTrue(v)
+}
+
 func (BooleanFalseTrueFactoryType) List() []BooleanFalseTrue {
 	return []BooleanFalseTrue{BooleanFalse, BooleanTrue}
 }

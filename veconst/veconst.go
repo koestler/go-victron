@@ -12,9 +12,15 @@ type EnumSet interface {
 	Fields() map[Enum]bool
 }
 
-// Factory is implemented by the XxxFactoryType of every enum.
+type EnumFactory interface {
+	NewEnum(v int) Enum
+}
+
+type EnumSetFactory interface {
+	NewFieldList(v uint) EnumSet
+}
+
 type Factory[T Enum] interface {
-	// List returns all known values.
 	List() []T
 }
 

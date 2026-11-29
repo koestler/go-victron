@@ -15,6 +15,10 @@ func (BooleanDisabledEnabledFactoryType) New(v uint8) BooleanDisabledEnabled {
 	return BooleanDisabledEnabled(v)
 }
 
+func (BooleanDisabledEnabledFactoryType) NewEnum(v int) Enum {
+	return BooleanDisabledEnabled(v)
+}
+
 func (BooleanDisabledEnabledFactoryType) List() []BooleanDisabledEnabled {
 	return []BooleanDisabledEnabled{BooleanDisabled, BooleanEnabled}
 }

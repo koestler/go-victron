@@ -21,6 +21,10 @@ var SolarChargerStateFactory SolarChargerStateFactoryType
 
 func (SolarChargerStateFactoryType) New(v uint8) SolarChargerState { return SolarChargerState(v) }
 
+func (SolarChargerStateFactoryType) NewEnum(v int) Enum {
+	return SolarChargerState(v)
+}
+
 func (SolarChargerStateFactoryType) List() []SolarChargerState {
 	return []SolarChargerState{
 		SolarChargerStateNotCharging,

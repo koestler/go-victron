@@ -16,6 +16,10 @@ func (DcEnergyMeterAuxModeFactoryType) New(v uint8) DcEnergyMeterAuxMode {
 	return DcEnergyMeterAuxMode(v)
 }
 
+func (DcEnergyMeterAuxModeFactoryType) NewEnum(v int) Enum {
+	return DcEnergyMeterAuxMode(v)
+}
+
 func (DcEnergyMeterAuxModeFactoryType) List() []DcEnergyMeterAuxMode {
 	return []DcEnergyMeterAuxMode{DcEnergyMeterAuxModeAuxVoltage, DcEnergyMeterAuxModeTemperature, DcEnergyMeterAuxModeDisabled}
 }

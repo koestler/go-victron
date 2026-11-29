@@ -15,6 +15,10 @@ var VeBusAlarmFactory VeBusAlarmFactoryType
 
 func (VeBusAlarmFactoryType) New(v uint8) VeBusAlarm { return VeBusAlarm(v) }
 
+func (VeBusAlarmFactoryType) NewEnum(v int) Enum {
+	return VeBusAlarm(v)
+}
+
 func (VeBusAlarmFactoryType) List() []VeBusAlarm {
 	return []VeBusAlarm{
 		VeBusAlarmNoAlarm,

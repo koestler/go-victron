@@ -30,6 +30,10 @@ var InverterStateFactory InverterStateFactoryType
 
 func (InverterStateFactoryType) New(v uint8) InverterState { return InverterState(v) }
 
+func (InverterStateFactoryType) NewEnum(v int) Enum {
+	return InverterState(v)
+}
+
 func (InverterStateFactoryType) List() []InverterState {
 	return []InverterState{
 		InverterStateOff,

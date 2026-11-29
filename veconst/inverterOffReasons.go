@@ -19,6 +19,10 @@ func (InverterOffReasonsFactoryType) New(v uint32) InverterOffReasons {
 	return InverterOffReasons(v)
 }
 
+func (InverterOffReasonsFactoryType) NewFieldList(v uint) EnumSet {
+	return InverterOffReasons(v)
+}
+
 func (InverterOffReasonsFactoryType) List() []InverterOffReason {
 	return []InverterOffReason{
 		InverterOffReasonNoInputPower,

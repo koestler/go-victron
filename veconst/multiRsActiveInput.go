@@ -15,6 +15,10 @@ var MultiRsActiveInputFactory MultiRsActiveInputFactoryType
 
 func (MultiRsActiveInputFactoryType) New(v uint8) MultiRsActiveInput { return MultiRsActiveInput(v) }
 
+func (MultiRsActiveInputFactoryType) NewEnum(v int) Enum {
+	return MultiRsActiveInput(v)
+}
+
 func (MultiRsActiveInputFactoryType) List() []MultiRsActiveInput {
 	return []MultiRsActiveInput{
 		MultiRsActiveInputAC1,

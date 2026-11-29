@@ -25,6 +25,10 @@ var BleRecordTypeFactory BleRecordTypeFactoryType
 
 func (BleRecordTypeFactoryType) New(v uint8) BleRecordType { return BleRecordType(v) }
 
+func (BleRecordTypeFactoryType) NewEnum(v int) Enum {
+	return BleRecordType(v)
+}
+
 func (BleRecordTypeFactoryType) List() []BleRecordType {
 	return []BleRecordType{
 		BleTestRecord, BleSolarCharger, BleBatteryMonitor, BleInverter,

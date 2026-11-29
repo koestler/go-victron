@@ -21,6 +21,10 @@ var DcDcConverterStateFactory DcDcConverterStateFactoryType
 
 func (DcDcConverterStateFactoryType) New(v uint8) DcDcConverterState { return DcDcConverterState(v) }
 
+func (DcDcConverterStateFactoryType) NewEnum(v int) Enum {
+	return DcDcConverterState(v)
+}
+
 func (DcDcConverterStateFactoryType) List() []DcDcConverterState {
 	return []DcDcConverterState{
 		DcDcConverterStateNotCharging,

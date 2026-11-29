@@ -31,6 +31,10 @@ var DcDcConverterErrorFactory DcDcConverterErrorFactoryType
 
 func (DcDcConverterErrorFactoryType) New(v uint8) DcDcConverterError { return DcDcConverterError(v) }
 
+func (DcDcConverterErrorFactoryType) NewEnum(v int) Enum {
+	return DcDcConverterError(v)
+}
+
 func (DcDcConverterErrorFactoryType) List() []DcDcConverterError {
 	return []DcDcConverterError{
 		DcDcConverterErrorNoError,

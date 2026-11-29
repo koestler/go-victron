@@ -22,6 +22,10 @@ func (InverterWarningReasonsFactoryType) New(v uint16) InverterWarningReasons {
 	return InverterWarningReasons(v)
 }
 
+func (InverterWarningReasonsFactoryType) NewFieldList(v uint) EnumSet {
+	return InverterWarningReasons(v)
+}
+
 func (InverterWarningReasonsFactoryType) List() []InverterWarningReason {
 	return []InverterWarningReason{
 		InverterWarningReasonLowBatVoltage,

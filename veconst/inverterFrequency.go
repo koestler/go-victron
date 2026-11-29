@@ -13,6 +13,10 @@ var InverterFrequencyFactory InverterFrequencyFactoryType
 
 func (InverterFrequencyFactoryType) New(v uint8) InverterFrequency { return InverterFrequency(v) }
 
+func (InverterFrequencyFactoryType) NewEnum(v int) Enum {
+	return InverterFrequency(v)
+}
+
 func (InverterFrequencyFactoryType) List() []InverterFrequency {
 	return []InverterFrequency{InverterFrequency60Hz, InverterFrequency50Hz}
 }

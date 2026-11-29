@@ -32,6 +32,10 @@ var SolarChargerErrorFactory SolarChargerErrorFactoryType
 
 func (SolarChargerErrorFactoryType) New(v uint8) SolarChargerError { return SolarChargerError(v) }
 
+func (SolarChargerErrorFactoryType) NewEnum(v int) Enum {
+	return SolarChargerError(v)
+}
+
 func (SolarChargerErrorFactoryType) List() []SolarChargerError {
 	return []SolarChargerError{
 		SolarChargerErrorNoError,

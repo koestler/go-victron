@@ -15,6 +15,10 @@ var BmvAuxModeFactory BmvAuxModeFactoryType
 
 func (BmvAuxModeFactoryType) New(v uint8) BmvAuxMode { return BmvAuxMode(v) }
 
+func (BmvAuxModeFactoryType) NewEnum(v int) Enum {
+	return BmvAuxMode(v)
+}
+
 func (BmvAuxModeFactoryType) List() []BmvAuxMode {
 	return []BmvAuxMode{BmvAuxModeStarterVoltage, BmvAuxModeMidpointVoltage, BmvAuxModeTemperature, BmvAuxModeDisabled}
 }

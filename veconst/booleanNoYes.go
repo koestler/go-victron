@@ -13,6 +13,10 @@ var BooleanNoYesFactory BooleanNoYesFactoryType
 
 func (BooleanNoYesFactoryType) New(v uint8) BooleanNoYes { return BooleanNoYes(v) }
 
+func (BooleanNoYesFactoryType) NewEnum(v int) Enum {
+	return BooleanNoYes(v)
+}
+
 func (BooleanNoYesFactoryType) List() []BooleanNoYes {
 	return []BooleanNoYes{BooleanNo, BooleanYes}
 }

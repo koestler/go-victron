@@ -16,6 +16,10 @@ var InverterModeFactory InverterModeFactoryType
 
 func (InverterModeFactoryType) New(v uint8) InverterMode { return InverterMode(v) }
 
+func (InverterModeFactoryType) NewEnum(v int) Enum {
+	return InverterMode(v)
+}
+
 func (InverterModeFactoryType) List() []InverterMode {
 	return []InverterMode{InverterModeInverterOn, InverterModeDeviceOn, InverterModeDeviceOff, InverterModeEcoMode, InverterModeHibernate}
 }

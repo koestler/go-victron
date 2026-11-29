@@ -22,6 +22,10 @@ func (SolarOffReasonsFactoryType) New(v uint32) SolarOffReasons {
 	return SolarOffReasons(v)
 }
 
+func (SolarOffReasonsFactoryType) NewFieldList(v uint) EnumSet {
+	return SolarOffReasons(v)
+}
+
 func (SolarOffReasonsFactoryType) List() []SolarOffReason {
 	return []SolarOffReason{
 		SolarOffReasonNoInputPower,

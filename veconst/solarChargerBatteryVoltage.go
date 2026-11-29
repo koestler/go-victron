@@ -18,6 +18,10 @@ func (SolarChargerBatteryVoltageFactoryType) New(v uint8) SolarChargerBatteryVol
 	return SolarChargerBatteryVoltage(v)
 }
 
+func (SolarChargerBatteryVoltageFactoryType) NewEnum(v int) Enum {
+	return SolarChargerBatteryVoltage(v)
+}
+
 func (SolarChargerBatteryVoltageFactoryType) List() []SolarChargerBatteryVoltage {
 	return []SolarChargerBatteryVoltage{
 		SolarChargerBatteryVoltageAutoDetect,

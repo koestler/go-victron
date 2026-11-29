@@ -16,6 +16,10 @@ func (SolarChargerTrackerModeFactoryType) New(v uint8) SolarChargerTrackerMode {
 	return SolarChargerTrackerMode(v)
 }
 
+func (SolarChargerTrackerModeFactoryType) NewEnum(v int) Enum {
+	return SolarChargerTrackerMode(v)
+}
+
 func (SolarChargerTrackerModeFactoryType) List() []SolarChargerTrackerMode {
 	return []SolarChargerTrackerMode{
 		SolarChargerTrackerModeOff,

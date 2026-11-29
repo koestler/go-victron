@@ -22,6 +22,10 @@ func (SolarChargerBatteryTypeFactoryType) New(v uint8) SolarChargerBatteryType {
 	return SolarChargerBatteryType(v)
 }
 
+func (SolarChargerBatteryTypeFactoryType) NewEnum(v int) Enum {
+	return SolarChargerBatteryType(v)
+}
+
 func (SolarChargerBatteryTypeFactoryType) List() []SolarChargerBatteryType {
 	return []SolarChargerBatteryType{
 		SolarChargerBatteryTypeGelLongLife,
