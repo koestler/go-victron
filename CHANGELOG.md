@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
-- The `vecli` debug tool moved to https://github.com/koestler/go-victron-cli. This repository is now a pure library.
+## 0.5.0
+- **BREAKING**: The `vecli` debug tool moved to https://github.com/koestler/go-victron-cli. This repository is now a pure library.
+- **BREAKING**: Removed `vedirectapi.NewSerialRegisterApi`; open the serial port yourself and use `NewRegisterApi`.
+  This drops the `tarm/serial`, `cobra`, `go-bluetooth` and `go-cmp` dependencies, so the module no longer has any dependencies.
+- **BREAKING**: Renamed package `log` to `velog`.
+- **BREAKING**: `veconst` refactored to get rid of global maps: new `Factory`, `EnumFactory` and `EnumSetFactory` types,
+  `Valid` on enum sets, and `IntToStringMap` in the factory interfaces. Callers of `veconst` enums must be adapted.
+- veble: BLE decoding and parsing were reorganized and various bugs were fixed.
+- veconst: missing inverter states added.
+- vedirect: correctly handle NaN in numbers, change io logging logic.
+- vedirectapi: wrap the context error in `ErrCtxDone`, make `FileLogger` and `LookupIOPort` goroutine-safe.
+- veregister: align `InvProtUbatDynCutoffEnable` category with sibling registers.
 
 ## 0.4.0
 - Veproduct: renamed SmartSolarMPPT70_10rev2 (0xA074), PhoenixInverter{12V,24V,48V}{1600,2000,3000}VA230V
