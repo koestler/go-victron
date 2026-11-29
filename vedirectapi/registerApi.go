@@ -23,7 +23,7 @@ type RegisterApi struct {
 	Registers veregister.RegisterList
 }
 
-var ErrCtxDone = fmt.Errorf("context done")
+var ErrCtxDone = errors.New("context done")
 
 // NewRegisterApi creates a new RegisterApi instance and tries to connect to the device:
 // - sends a ping
@@ -202,7 +202,7 @@ func (sa *RegisterApi) StreamRegisterList(
 		for _, r := range rl.NumberRegisters {
 			select {
 			case <-ctx.Done():
-				return ErrCtxDone
+				return fmt.Errorf("%w: %w", ErrCtxDone, ctx.Err())
 			default:
 			}
 			v, err := sa.ReadNumberRegister(r)
@@ -220,7 +220,7 @@ func (sa *RegisterApi) StreamRegisterList(
 		for _, r := range rl.TextRegisters {
 			select {
 			case <-ctx.Done():
-				return ErrCtxDone
+				return fmt.Errorf("%w: %w", ErrCtxDone, ctx.Err())
 			default:
 			}
 			v, err := sa.ReadTextRegister(r)
@@ -238,7 +238,7 @@ func (sa *RegisterApi) StreamRegisterList(
 		for _, r := range rl.EnumRegisters {
 			select {
 			case <-ctx.Done():
-				return ErrCtxDone
+				return fmt.Errorf("%w: %w", ErrCtxDone, ctx.Err())
 			default:
 			}
 			v, err := sa.ReadEnumRegister(r)
@@ -256,7 +256,7 @@ func (sa *RegisterApi) StreamRegisterList(
 		for _, r := range rl.FieldListRegisters {
 			select {
 			case <-ctx.Done():
-				return ErrCtxDone
+				return fmt.Errorf("%w: %w", ErrCtxDone, ctx.Err())
 			default:
 			}
 			v, err := sa.ReadFieldListRegister(r)
