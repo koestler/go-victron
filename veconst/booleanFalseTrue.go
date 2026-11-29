@@ -17,7 +17,7 @@ var BooleanFalseTrueFactory BooleanFalseTrueFactoryType
 func (f BooleanFalseTrueFactoryType) New(v uint8) (BooleanFalseTrue, error) {
 	s := BooleanFalseTrue(v)
 	if _, ok := booleanFalseTrueMap[s]; !ok {
-		return BooleanFalse, ErrInvalidEnumIdx
+		return BooleanFalseTrue(invalidEnumIdx), ErrInvalidEnumIdx
 	}
 	return s, nil
 }

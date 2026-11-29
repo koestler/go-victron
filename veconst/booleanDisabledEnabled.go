@@ -17,7 +17,7 @@ var BooleanDisabledEnabledFactory BooleanDisabledEnabledFactoryType
 func (f BooleanDisabledEnabledFactoryType) New(v uint8) (BooleanDisabledEnabled, error) {
 	s := BooleanDisabledEnabled(v)
 	if _, ok := booleanDisabledEnabledMap[s]; !ok {
-		return BooleanDisabled, ErrInvalidEnumIdx
+		return BooleanDisabledEnabled(invalidEnumIdx), ErrInvalidEnumIdx
 	}
 	return s, nil
 }

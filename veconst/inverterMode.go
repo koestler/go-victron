@@ -23,7 +23,7 @@ var InverterModeFactory InverterModeFactoryType
 func (f InverterModeFactoryType) New(v uint8) (InverterMode, error) {
 	s := InverterMode(v)
 	if _, ok := inverterModeMap[s]; !ok {
-		return InverterModeHibernate, ErrInvalidEnumIdx
+		return InverterMode(invalidEnumIdx), ErrInvalidEnumIdx
 	}
 	return s, nil
 }

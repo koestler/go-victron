@@ -17,7 +17,7 @@ var BooleanOffOnFactory BooleanOffOnFactoryType
 func (f BooleanOffOnFactoryType) New(v uint8) (BooleanOffOn, error) {
 	s := BooleanOffOn(v)
 	if _, ok := booleanOffOnMap[s]; !ok {
-		return BooleanOff, ErrInvalidEnumIdx
+		return BooleanOffOn(invalidEnumIdx), ErrInvalidEnumIdx
 	}
 	return s, nil
 }

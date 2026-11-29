@@ -19,7 +19,7 @@ var SolarChargerTrackerModeFactory SolarChargerTrackerModeFactoryType
 func (f SolarChargerTrackerModeFactoryType) New(v uint8) (SolarChargerTrackerMode, error) {
 	s := SolarChargerTrackerMode(v)
 	if _, ok := solarChargerTrackerModeMap[s]; !ok {
-		return SolarChargerTrackerModeOff, ErrInvalidEnumIdx
+		return SolarChargerTrackerMode(invalidEnumIdx), ErrInvalidEnumIdx
 	}
 	return s, nil
 }

@@ -19,7 +19,7 @@ var SolarChargerDeviceModeFactory SolarChargerDeviceModeFactoryType
 func (f SolarChargerDeviceModeFactoryType) New(v uint8) (SolarChargerDeviceMode, error) {
 	s := SolarChargerDeviceMode(v)
 	if _, ok := solarChargerDeviceModeMap[s]; !ok {
-		return SolarChargerDeviceModeOff, ErrInvalidEnumIdx
+		return SolarChargerDeviceMode(invalidEnumIdx), ErrInvalidEnumIdx
 	}
 	return s, nil
 }

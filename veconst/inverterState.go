@@ -21,7 +21,7 @@ var InverterStateFactory InverterStateFactoryType
 func (f InverterStateFactoryType) New(v uint8) (InverterState, error) {
 	s := InverterState(v)
 	if _, ok := inverterStateMap[s]; !ok {
-		return InverterStateOff, ErrInvalidEnumIdx
+		return InverterState(invalidEnumIdx), ErrInvalidEnumIdx
 	}
 	return s, nil
 }

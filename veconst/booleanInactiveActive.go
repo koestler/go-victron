@@ -17,7 +17,7 @@ var BooleanInactiveActiveFactory BooleanInactiveActiveFactoryType
 func (f BooleanInactiveActiveFactoryType) New(v uint8) (BooleanInactiveActive, error) {
 	s := BooleanInactiveActive(v)
 	if _, ok := booleanInactiveActiveMap[s]; !ok {
-		return BooleanInactive, ErrInvalidEnumIdx
+		return BooleanInactiveActive(invalidEnumIdx), ErrInvalidEnumIdx
 	}
 	return s, nil
 }

@@ -19,7 +19,7 @@ var DcEnergyMeterAuxModeFactory DcEnergyMeterAuxModeFactoryType
 func (f DcEnergyMeterAuxModeFactoryType) New(v uint8) (DcEnergyMeterAuxMode, error) {
 	s := DcEnergyMeterAuxMode(v)
 	if _, ok := dcEnergyMeterAuxModeMap[s]; !ok {
-		return DcEnergyMeterAuxModeDisabled, ErrInvalidEnumIdx
+		return DcEnergyMeterAuxMode(invalidEnumIdx), ErrInvalidEnumIdx
 	}
 	return s, nil
 }
