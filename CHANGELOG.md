@@ -9,6 +9,7 @@
 - check int size, support 24 bit values well
 - vedirect: resynchronize on a fresh colon
 - veconst: factories return an an invalid enum / enum for raw values that over- or underflow
+- veble: check encryption key length
 - Require Go 1.24.
 
 ## 0.5.0

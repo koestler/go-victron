@@ -24,7 +24,12 @@ var ErrEncryptionKeyMismatch = errors.New("encryption key does not match the key
 func DecryptFrame(ef EncryptedFrame, encryptionKey []byte, l velog.Logger) (df DecryptedFrame, error error) {
 	l.Printf("decrypt frame len=%d, encryptedBytes=%x", len(ef.EncryptedBytes), ef.EncryptedBytes)
 
-	if len(encryptionKey) == 0 || encryptionKey[0] != ef.KeyByte {
+	if len(encryptionKey) != 16 {
+		return df, fmt.Errorf("%w: expected 16 bytes, got %d", ErrInvalidEncryptionKey, len(encryptionKey))
+	}
+
+	// the first key byte is only a hint, it does not prove that the whole key is correct
+	if encryptionKey[0] != ef.KeyByte {
 		return df, fmt.Errorf("%w: frame=0x%02X", ErrEncryptionKeyMismatch, ef.KeyByte)
 	}
 
