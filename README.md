@@ -19,15 +19,12 @@ See https://pkg.go.dev/github.com/koestler/go-victron for documentation.
 
 ## Development
 
-Install local dependencies / build tools:
-```bash
-go install honnef.co/go/tools/cmd/staticcheck@latest
-```
+Install [golangci-lint](https://golangci-lint.run/welcome/install/), which CI also uses.
 
 Build, test, and audit the code:
 ```bash
 go build ./...
 go vet ./...
 go test ./...
-staticcheck ./...
+golangci-lint run
 ```
