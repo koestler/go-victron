@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+- **BREAKING**: `vedirect` commands (`VeCommand`, `VeCommandGet`, `Ping`, `GetDeviceId`, `Get{Uint,Int}[NA]`, `GetString`)
+  and `vedirectapi` (`NewRegisterApi`, `Read*Register`) now take a `context.Context`.
+- Timeout commands after 250ms, return `vedirect.ErrCommandTimeout`.
+- **BREAKING**: Removed `vedirectapi.ErrCtxDone`; use `errors.Is(err, context.Canceled)` or `context.DeadlineExceeded`.
+- Require Go 1.24.
+
 ## 0.5.0
 - **BREAKING**: The `vecli` debug tool moved to https://github.com/koestler/go-victron-cli. This repository is now a pure library.
 - **BREAKING**: Removed `vedirectapi.NewSerialRegisterApi`; open the serial port yourself and use `NewRegisterApi`.

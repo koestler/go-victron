@@ -1,14 +1,19 @@
 package vedirect
 
 import (
+	"context"
 	"encoding/hex"
 	"fmt"
 	"strconv"
 	"time"
 )
 
+// commandTimeout bounds the duration of a single command including waiting for its response.
+const commandTimeout = 250 * time.Millisecond
+
 // VeCommandGet fetches the addressed register and returns its raw value or an error.
-func (vd *Vedirect) VeCommandGet(address uint16) (value []byte, err error) {
+// Each try is bounded by commandTimeout. Retrying stops as soon as ctx is done.
+func (vd *Vedirect) VeCommandGet(ctx context.Context, address uint16) (value []byte, err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("VeCommandGet(address=0x%X) begin", address)
 		defer func() {
@@ -20,8 +25,12 @@ func (vd *Vedirect) VeCommandGet(address uint16) (value []byte, err error) {
 	// deal with old data in the tx buffer of the VE.Direct device and our rx buffer
 	const numTries = 8
 	for try := 0; try < numTries; try++ {
+		if err = context.Cause(ctx); err != nil {
+			return
+		}
+
 		var rawValues []byte
-		rawValues, err = vd.VeCommand(VeCommandGet, address)
+		rawValues, err = vd.VeCommand(ctx, VeCommandGet, address)
 		if err != nil {
 			if try > 0 {
 				vd.debugPrintf("retry try=%d err=%v", try, err)
@@ -57,13 +66,15 @@ func (vd *Vedirect) VeCommandGet(address uint16) (value []byte, err error) {
 		return
 	}
 
-	err = fmt.Errorf("gave up after %d tries, last err=%v", numTries, err)
+	err = fmt.Errorf("gave up after %d tries, last err: %w", numTries, err)
 	return
 }
 
 // VeCommand sends the given command and returns the raw response or an error.
 // address is only used for VeCommandGet and VeCommandSet commands.
-func (vd *Vedirect) VeCommand(command VeCommand, address uint16) (values []byte, err error) {
+// The command is bounded by commandTimeout; ErrCommandTimeout is returned when it expires.
+// When ctx is done before, its cause is returned.
+func (vd *Vedirect) VeCommand(ctx context.Context, command VeCommand, address uint16) (values []byte, err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("VeCommand(command=0x%X, address=0x%X) begin", command, address)
 		defer func() {
@@ -78,7 +89,7 @@ func (vd *Vedirect) VeCommand(command VeCommand, address uint16) (values []byte,
 	}
 
 	var responseData []byte
-	responseData, err = vd.sendReceive(command, param)
+	responseData, err = vd.sendReceive(ctx, command, param)
 	if err != nil {
 		return
 	}
@@ -132,8 +143,11 @@ func (vd *Vedirect) VeCommand(command VeCommand, address uint16) (values []byte,
 	return
 }
 
-func (vd *Vedirect) sendReceive(cmd VeCommand, data []byte) (response []byte, err error) {
+func (vd *Vedirect) sendReceive(ctx context.Context, cmd VeCommand, data []byte) (response []byte, err error) {
 	defer func() { vd.ioLoggerLineEnd("sendReceive(0x%X, %q), err=%v", cmd, data, err) }()
+
+	ctx, cancel := context.WithTimeoutCause(ctx, commandTimeout, ErrCommandTimeout)
+	defer cancel()
 
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("sendReceive(cmd=0x%X, data=%q) begin", cmd, data)
@@ -151,12 +165,16 @@ func (vd *Vedirect) sendReceive(cmd VeCommand, data []byte) (response []byte, er
 	}
 	vd.lastSent = now
 
+	if err = context.Cause(ctx); err != nil {
+		return
+	}
+
 	err = vd.sendCommand(cmd, data)
 	if err != nil {
 		return
 	}
 
-	response, err = vd.receiveResponse()
+	response, err = vd.receiveResponse(ctx)
 	return
 }
 
@@ -174,7 +192,7 @@ func (vd *Vedirect) sendCommand(cmd VeCommand, data []byte) (err error) {
 	return
 }
 
-func (vd *Vedirect) receiveResponse() (data []byte, err error) {
+func (vd *Vedirect) receiveResponse(ctx context.Context) (data []byte, err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("receiveResponse() begin")
 		defer func() {
@@ -184,6 +202,10 @@ func (vd *Vedirect) receiveResponse() (data []byte, err error) {
 
 	var received []byte
 	for {
+		if err = context.Cause(ctx); err != nil {
+			return
+		}
+
 		// search start marker
 		_, err = vd.recvUntil(':')
 		if err != nil {

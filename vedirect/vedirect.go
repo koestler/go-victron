@@ -7,6 +7,7 @@ package vedirect
 import (
 	"bufio"
 	"bytes"
+	"context"
 	"encoding/binary"
 	"io"
 	"time"
@@ -15,7 +16,8 @@ import (
 // IOPort is the interface for the underlying serial port.
 // Every operation must return in finite time, even if the device is unresponsive
 // or disconnected. The implementation is responsible for enforcing timeouts on
-// operations that can block; vedirect does not set deadlines or interrupt port calls.
+// operations that can block. vedirect bounds every command by an internal timeout and checks it, as well as
+// the caller's context, between received frames; it cannot interrupt a port call that is already blocking.
 type IOPort interface {
 	io.ReadWriteCloser
 	Flush() error
@@ -65,7 +67,7 @@ func (vd *Vedirect) resetIoLogBuffers() {
 }
 
 // Ping sends a ping command to the device and waits for a response.
-func (vd *Vedirect) Ping() (err error) {
+func (vd *Vedirect) Ping(ctx context.Context) (err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("Ping() begin")
 		defer func() {
@@ -73,13 +75,13 @@ func (vd *Vedirect) Ping() (err error) {
 		}()
 	}
 
-	_, err = vd.sendReceive(VeCommandPing, []byte{})
+	_, err = vd.sendReceive(ctx, VeCommandPing, []byte{})
 	return
 }
 
 // GetDeviceId fetches what Victron Energy calls the device id.
 // It is not a serial number, but it is a product id which can be decoded using veproduct.
-func (vd *Vedirect) GetDeviceId() (deviceId uint16, err error) {
+func (vd *Vedirect) GetDeviceId(ctx context.Context) (deviceId uint16, err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("GetDeviceId() begin")
 		defer func() {
@@ -87,7 +89,7 @@ func (vd *Vedirect) GetDeviceId() (deviceId uint16, err error) {
 		}()
 	}
 
-	rawValue, err := vd.VeCommand(VeCommandDeviceId, 0)
+	rawValue, err := vd.VeCommand(ctx, VeCommandDeviceId, 0)
 	if err != nil {
 		return
 	}
@@ -97,14 +99,14 @@ func (vd *Vedirect) GetDeviceId() (deviceId uint16, err error) {
 }
 
 // GetUint fetches the addressed register assuming it contains an unsigned integer of 1, 2, 4 or 8 bytes.
-func (vd *Vedirect) GetUint(address uint16) (value uint64, err error) {
-	value, _, err = vd.GetUintNA(address)
+func (vd *Vedirect) GetUint(ctx context.Context, address uint16) (value uint64, err error) {
+	value, _, err = vd.GetUintNA(ctx, address)
 	return
 }
 
 // GetUintNA fetches the addressed register assuming it contains an unsigned integer of 1, 2, 4 or 8 bytes.
 // Returns na=true if the register contains the "not available" value (all bits set, e.g. 0xFFFF for 16 bits).
-func (vd *Vedirect) GetUintNA(address uint16) (value uint64, na bool, err error) {
+func (vd *Vedirect) GetUintNA(ctx context.Context, address uint16) (value uint64, na bool, err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("GetUintNA(address=0x%X) begin", address)
 		defer func() {
@@ -112,7 +114,7 @@ func (vd *Vedirect) GetUintNA(address uint16) (value uint64, na bool, err error)
 		}()
 	}
 
-	rawValue, err := vd.VeCommandGet(address)
+	rawValue, err := vd.VeCommandGet(ctx, address)
 	if err != nil {
 		return
 	}
@@ -123,14 +125,14 @@ func (vd *Vedirect) GetUintNA(address uint16) (value uint64, na bool, err error)
 }
 
 // GetInt fetches the addressed register assuming it contains a signed integer of 1, 2, 4 or 8 bytes.
-func (vd *Vedirect) GetInt(address uint16) (value int64, err error) {
-	value, _, err = vd.GetIntNA(address)
+func (vd *Vedirect) GetInt(ctx context.Context, address uint16) (value int64, err error) {
+	value, _, err = vd.GetIntNA(ctx, address)
 	return
 }
 
 // GetIntNA fetches the addressed register assuming it contains a signed integer of 1, 2, 4 or 8 bytes.
 // Returns na=true if the register contains the "not available" value (the maximum positive value, e.g. 0x7FFF for 16 bits).
-func (vd *Vedirect) GetIntNA(address uint16) (value int64, na bool, err error) {
+func (vd *Vedirect) GetIntNA(ctx context.Context, address uint16) (value int64, na bool, err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("GetIntNA(address=0x%X) begin", address)
 		defer func() {
@@ -138,7 +140,7 @@ func (vd *Vedirect) GetIntNA(address uint16) (value int64, na bool, err error) {
 		}()
 	}
 
-	rawValue, err := vd.VeCommandGet(address)
+	rawValue, err := vd.VeCommandGet(ctx, address)
 	if err != nil {
 		return
 	}
@@ -152,7 +154,7 @@ func (vd *Vedirect) GetIntNA(address uint16) (value int64, na bool, err error) {
 }
 
 // GetString fetches the addressed register assuming it contains a string of arbitrary length.
-func (vd *Vedirect) GetString(address uint16) (value string, err error) {
+func (vd *Vedirect) GetString(ctx context.Context, address uint16) (value string, err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("GetString(address=0x%X) begin", address)
 		defer func() {
@@ -160,7 +162,7 @@ func (vd *Vedirect) GetString(address uint16) (value string, err error) {
 		}()
 	}
 
-	rawValue, err := vd.VeCommandGet(address)
+	rawValue, err := vd.VeCommandGet(ctx, address)
 	if err != nil {
 		return
 	}

@@ -39,61 +39,63 @@ func TestVedirect(t *testing.T) {
 		}
 	}()
 
+	ctx := t.Context()
+
 	// Ping()
-	if err := vd.Ping(); err != nil {
+	if err := vd.Ping(ctx); err != nil {
 		t.Errorf("cannot ping: %v", err)
 	}
 
 	// GetUInt out of docs (Battery Maximum Current)
-	if got, err := vd.GetUint(0xEDF0); err != nil {
+	if got, err := vd.GetUint(ctx, 0xEDF0); err != nil {
 		t.Errorf("cannot get 0xEDF0: %v", err)
 	} else if expect := uint64(0x96); expect != got {
 		t.Errorf("fetching Battery Maximum Current: expected 0x%x but 0x%x", expect, got)
 	}
 
 	// GetDeviceId() = 0xA056
-	if got, err := vd.GetDeviceId(); err != nil {
+	if got, err := vd.GetDeviceId(ctx); err != nil {
 		t.Errorf("cannot get device id: %v", err)
 	} else if expect := uint16(0xA056); expect != got {
 		t.Errorf("fetching device id: expected 0x%x but 0x%x", expect, got)
 	}
 
 	// GetUint(0x100) = 4288697856
-	if got, err := vd.GetUint(0x100); err != nil {
+	if got, err := vd.GetUint(ctx, 0x100); err != nil {
 		t.Errorf("cannot get 0x100: %v", err)
 	} else if expect := uint64(4288697856); expect != got {
 		t.Errorf("fetching 0x100: expected 0x%x but 0x%x", expect, got)
 	}
 
 	// GetInt(0xEDF2) = -1620
-	if got, err := vd.GetInt(0xEDF2); err != nil {
+	if got, err := vd.GetInt(ctx, 0xEDF2); err != nil {
 		t.Errorf("cannot get 0xEDF2: %v", err)
 	} else if expect := int64(-1620); expect != got {
 		t.Errorf("fetching 0xEDF2: expected 0x%x but 0x%x", expect, got)
 	}
 
 	// GetString(0x10B) = SmartSolar Charger MPPT 100/30
-	if got, err := vd.GetString(0x10B); err != nil {
+	if got, err := vd.GetString(ctx, 0x10B); err != nil {
 		t.Errorf("cannot get 0x10B: %v", err)
 	} else if expect := "SmartSolar Charger MPPT 100/30"; expect != got {
 		t.Errorf("fetching 0x10B: expected %q but %q", expect, got)
 	}
 
 	// GetUint(0xEDD0) = 0
-	if got, err := vd.GetUint(0xEDD0); err != nil {
+	if got, err := vd.GetUint(ctx, 0xEDD0); err != nil {
 		t.Errorf("cannot get 0xEDD0: %v", err)
 	} else if expect := uint64(0); expect != got {
 		t.Errorf("fetching 0xEDD0: expected 0x%x but 0x%x", expect, got)
 	}
 
 	// Get{Uint, Int, String}(0x7777) -> unknown id
-	if _, err := vd.GetUint(0x7777); !errors.Is(err, vedirect.ErrUnknownId) {
+	if _, err := vd.GetUint(ctx, 0x7777); !errors.Is(err, vedirect.ErrUnknownId) {
 		t.Errorf("GetUInt(invalid address): expected ErrUnknownId but got: %v", err)
 	}
-	if _, err := vd.GetInt(0x7777); !errors.Is(err, vedirect.ErrUnknownId) {
+	if _, err := vd.GetInt(ctx, 0x7777); !errors.Is(err, vedirect.ErrUnknownId) {
 		t.Errorf("GetInt(invalid address): expected ErrUnknownId but got: %v", err)
 	}
-	if _, err := vd.GetString(0x7777); !errors.Is(err, vedirect.ErrUnknownId) {
+	if _, err := vd.GetString(ctx, 0x7777); !errors.Is(err, vedirect.ErrUnknownId) {
 		t.Errorf("GetString(invalid address): expected ErrUnknownId but got: %v", err)
 	}
 }

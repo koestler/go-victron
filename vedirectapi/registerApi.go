@@ -24,14 +24,13 @@ type RegisterApi struct {
 	Registers veregister.RegisterList
 }
 
-var ErrCtxDone = errors.New("context done")
-
 // NewRegisterApi creates a new RegisterApi instance and tries to connect to the device:
 // - sends a ping
 // - gets the device id and uses it to get the product type
 // - gets the register list for the product type
 // The supplied port is closed if initialization fails. Defer RegisterApi.Close() after successful initialization.
-func NewRegisterApi(ioPort vedirect.IOPort, vdConfig vedirect.Config) (_ *RegisterApi, retErr error) {
+// Initialization is aborted when ctx is done.
+func NewRegisterApi(ctx context.Context, ioPort vedirect.IOPort, vdConfig vedirect.Config) (_ *RegisterApi, retErr error) {
 	defer func() {
 		if retErr == nil {
 			return
@@ -52,12 +51,12 @@ func NewRegisterApi(ioPort vedirect.IOPort, vdConfig vedirect.Config) (_ *Regist
 	}
 
 	// send ping
-	if err := sa.Vd.Ping(); err != nil {
+	if err := sa.Vd.Ping(ctx); err != nil {
 		return nil, fmt.Errorf("ping failed: %w", err)
 	}
 
 	// get deviceId
-	if deviceId, err := sa.Vd.GetDeviceId(); err != nil {
+	if deviceId, err := sa.Vd.GetDeviceId(ctx); err != nil {
 		return nil, fmt.Errorf("cannot get DeviceId: %w", err)
 	} else {
 		// get Product
@@ -85,15 +84,15 @@ func (sa *RegisterApi) Close() error {
 // ReadNumberRegister fetches a single number register and converts it to a float64.
 // When the device reports the register as "not available" (all bits set for unsigned numbers, the maximum positive
 // value for signed numbers), NaN is returned.
-func (sa *RegisterApi) ReadNumberRegister(r veregister.NumberRegisterStruct) (value float64, err error) {
+func (sa *RegisterApi) ReadNumberRegister(ctx context.Context, r veregister.NumberRegisterStruct) (value float64, err error) {
 	var na bool
 	if r.Signed() {
 		var intValue int64
-		intValue, na, err = sa.Vd.GetIntNA(r.Address())
+		intValue, na, err = sa.Vd.GetIntNA(ctx, r.Address())
 		value = float64(intValue)
 	} else {
 		var intValue uint64
-		intValue, na, err = sa.Vd.GetUintNA(r.Address())
+		intValue, na, err = sa.Vd.GetUintNA(ctx, r.Address())
 		value = float64(intValue)
 	}
 
@@ -110,8 +109,8 @@ func (sa *RegisterApi) ReadNumberRegister(r veregister.NumberRegisterStruct) (va
 }
 
 // ReadTextRegister fetches a single text register.
-func (sa *RegisterApi) ReadTextRegister(r veregister.TextRegisterStruct) (value string, err error) {
-	value, err = sa.Vd.GetString(r.Address())
+func (sa *RegisterApi) ReadTextRegister(ctx context.Context, r veregister.TextRegisterStruct) (value string, err error) {
+	value, err = sa.Vd.GetString(ctx, r.Address())
 
 	if err != nil {
 		return "", fmt.Errorf("fetching text register '%s' failed: %w", r.Name(), err)
@@ -122,8 +121,8 @@ func (sa *RegisterApi) ReadTextRegister(r veregister.TextRegisterStruct) (value 
 }
 
 // ReadEnumRegister fetches a single enum register and decodes the enum to enum index and enum value.
-func (sa *RegisterApi) ReadEnumRegister(r veregister.EnumRegisterStruct) (veconst.Enum, error) {
-	intValue, err := sa.Vd.GetUint(r.Address())
+func (sa *RegisterApi) ReadEnumRegister(ctx context.Context, r veregister.EnumRegisterStruct) (veconst.Enum, error) {
+	intValue, err := sa.Vd.GetUint(ctx, r.Address())
 
 	if err != nil {
 		return nil, fmt.Errorf("fetching enum register '%s' failed: %w", r.Name(), err)
@@ -138,8 +137,8 @@ func (sa *RegisterApi) ReadEnumRegister(r veregister.EnumRegisterStruct) (vecons
 }
 
 // ReadFieldListRegister fetches a single field list register and decodes the field list to a map of field name to field value.
-func (sa *RegisterApi) ReadFieldListRegister(r veregister.FieldListRegisterStruct) (veconst.EnumSet, error) {
-	intValue, err := sa.Vd.GetUint(r.Address())
+func (sa *RegisterApi) ReadFieldListRegister(ctx context.Context, r veregister.FieldListRegisterStruct) (veconst.EnumSet, error) {
+	intValue, err := sa.Vd.GetUint(ctx, r.Address())
 
 	if err != nil {
 		return nil, fmt.Errorf("fetching field list register '%s' failed: %w", r.Name(), err)
@@ -203,6 +202,9 @@ type ValueHandler struct {
 // When an error occurs, fetching is aborted and the error is returned.
 // This is useful since fetching all registers of a device can take up to a second. This way, you can start processing
 // the values as soon as they are available.
+// Cancellation of ctx is also honored while a register is being read. A value that was read successfully is still
+// delivered to its handler, but the context's cause (e.g. context.Canceled or context.DeadlineExceeded) is returned
+// whenever ctx is done before StreamRegisterList returns.
 func (sa *RegisterApi) StreamRegisterList(
 	ctx context.Context,
 	rl veregister.RegisterList,
@@ -210,12 +212,10 @@ func (sa *RegisterApi) StreamRegisterList(
 ) error {
 	if handlers.Number != nil {
 		for _, r := range rl.NumberRegisters {
-			select {
-			case <-ctx.Done():
-				return fmt.Errorf("%w: %w", ErrCtxDone, ctx.Err())
-			default:
+			if err := context.Cause(ctx); err != nil {
+				return err
 			}
-			v, err := sa.ReadNumberRegister(r)
+			v, err := sa.ReadNumberRegister(ctx, r)
 			if err != nil {
 				return err
 			}
@@ -228,12 +228,10 @@ func (sa *RegisterApi) StreamRegisterList(
 
 	if handlers.Text != nil {
 		for _, r := range rl.TextRegisters {
-			select {
-			case <-ctx.Done():
-				return fmt.Errorf("%w: %w", ErrCtxDone, ctx.Err())
-			default:
+			if err := context.Cause(ctx); err != nil {
+				return err
 			}
-			v, err := sa.ReadTextRegister(r)
+			v, err := sa.ReadTextRegister(ctx, r)
 			if err != nil {
 				return err
 			}
@@ -246,12 +244,10 @@ func (sa *RegisterApi) StreamRegisterList(
 
 	if handlers.Enum != nil {
 		for _, r := range rl.EnumRegisters {
-			select {
-			case <-ctx.Done():
-				return fmt.Errorf("%w: %w", ErrCtxDone, ctx.Err())
-			default:
+			if err := context.Cause(ctx); err != nil {
+				return err
 			}
-			v, err := sa.ReadEnumRegister(r)
+			v, err := sa.ReadEnumRegister(ctx, r)
 			if err != nil {
 				return err
 			}
@@ -264,12 +260,10 @@ func (sa *RegisterApi) StreamRegisterList(
 
 	if handlers.FieldList != nil {
 		for _, r := range rl.FieldListRegisters {
-			select {
-			case <-ctx.Done():
-				return fmt.Errorf("%w: %w", ErrCtxDone, ctx.Err())
-			default:
+			if err := context.Cause(ctx); err != nil {
+				return err
 			}
-			v, err := sa.ReadFieldListRegister(r)
+			v, err := sa.ReadFieldListRegister(ctx, r)
 			if err != nil {
 				return err
 			}
@@ -280,5 +274,5 @@ func (sa *RegisterApi) StreamRegisterList(
 		}
 	}
 
-	return nil
+	return context.Cause(ctx)
 }

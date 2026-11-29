@@ -15,15 +15,15 @@ func runNewRegisterApiTest(t *testing.T, ioMap map[string]string, expected strin
 	defer io.CheckEverythingHeard()
 	defer io.CheckClosed()
 
-	api, err := NewRegisterApi(io, vedirect.Config{})
+	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+	defer cancel()
+
+	api, err := NewRegisterApi(ctx, io, vedirect.Config{})
 	if err != nil {
 		t.Errorf("cannot create api: %v", err)
 		return
 	}
 	defer api.Close() //nolint:errcheck
-
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-	defer cancel()
 	regs, err := api.ReadAllRegisters(ctx)
 	if err != nil {
 		t.Errorf("cannot read all registers: %v", err)
@@ -54,7 +54,7 @@ func TestNewRegisterApiUnknownProductClosesPort(t *testing.T) {
 		":451\n": ":1FFA0B5\n",
 	})
 
-	_, err := NewRegisterApi(io, vedirect.Config{})
+	_, err := NewRegisterApi(t.Context(), io, vedirect.Config{})
 	if err == nil || !strings.Contains(err.Error(), "unknown product id 0xA0FF") {
 		t.Fatalf("expected unknown-product error, got %v", err)
 	}
