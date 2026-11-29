@@ -5,6 +5,7 @@
   and `vedirectapi` (`NewRegisterApi`, `Read*Register`) now take a `context.Context`.
 - Timeout commands after 250ms, return `vedirect.ErrCommandTimeout`.
 - **BREAKING**: Removed `vedirectapi.ErrCtxDone`; use `errors.Is(err, context.Canceled)` or `context.DeadlineExceeded`.
+- `Ping` now validates the response command, checksum, and firmware version payload.
 - Require Go 1.24.
 
 ## 0.5.0

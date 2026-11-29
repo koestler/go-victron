@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"fmt"
 	"io"
 	"time"
 )
@@ -75,7 +76,15 @@ func (vd *Vedirect) Ping(ctx context.Context) (err error) {
 		}()
 	}
 
-	_, err = vd.sendReceive(ctx, VeCommandPing, []byte{})
+	values, err := vd.VeCommand(ctx, VeCommandPing, 0)
+	if err != nil {
+		return
+	}
+
+	// the response consists of the 16 bit firmware version
+	if len(values) != 2 {
+		err = fmt.Errorf("unexpected ping response length, len(values)=%d", len(values))
+	}
 	return
 }
 
