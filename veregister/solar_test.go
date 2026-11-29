@@ -1,7 +1,7 @@
 package veregister
 
 import (
-	"github.com/google/go-cmp/cmp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -63,11 +63,10 @@ func TestAppendSolar(t *testing.T) {
 	}
 
 	got := rl.testStrings()
-	if diff := cmp.Diff(got, expected); len(diff) > 0 {
-		t.Errorf("register list does not match :\nexpected:\n%s\n\ngot:\n%s\n\ndiff:\n%s",
+	if !slices.Equal(got, expected) {
+		t.Errorf("register list does not match :\nexpected:\n%s\n\ngot:\n%s",
 			strings.Join(expected, "\n"),
 			strings.Join(got, "\n"),
-			diff,
 		)
 	}
 }

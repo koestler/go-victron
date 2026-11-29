@@ -2,7 +2,6 @@ package vedirectapi
 
 import (
 	"context"
-	"github.com/google/go-cmp/cmp"
 	"github.com/koestler/go-victron/internal/vetest"
 	"github.com/koestler/go-victron/vedirect"
 	"sort"
@@ -41,11 +40,10 @@ func runNewRegisterApiTest(t *testing.T, ioMap map[string]string, expected strin
 
 	t.Logf("got: %s", got)
 
-	if diff := cmp.Diff(got, expected); len(diff) > 0 {
-		t.Errorf("values list does not match :\nexpected:\n%s\n\ngot:\n%s\n\ndiff:\n%s",
+	if got != expected {
+		t.Errorf("values list does not match :\nexpected:\n%s\n\ngot:\n%s",
 			expected,
 			got,
-			diff,
 		)
 	}
 }
