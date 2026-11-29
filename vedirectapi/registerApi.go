@@ -15,6 +15,8 @@ import (
 	"github.com/koestler/go-victron/veregister"
 )
 
+var ErrInvalidValue = errors.New("invalid register value")
+
 // RegisterApi is the main struct for the VE.Direct serial protocol api. It allows to communicate with the device
 // by reading the device ID, using it to get the list of available registers, and then allowing them to be read.
 type RegisterApi struct {
@@ -131,7 +133,7 @@ func (sa *RegisterApi) ReadEnumRegister(ctx context.Context, r veregister.EnumRe
 	e := r.Factory().NewEnum(int(intValue))
 
 	if !e.Valid() {
-		return nil, fmt.Errorf("decoding enum register '%s' failed: %w", r.Name(), err)
+		return nil, fmt.Errorf("decoding enum register '%s' (0x%04X) failed: %w: raw value 0x%X", r.Name(), r.Address(), ErrInvalidValue, intValue)
 	}
 	return e, nil
 }
@@ -147,7 +149,7 @@ func (sa *RegisterApi) ReadFieldListRegister(ctx context.Context, r veregister.F
 	fl := r.Factory().NewFieldList(uint(intValue))
 
 	if !fl.Valid() {
-		return nil, fmt.Errorf("decoding field list register '%s' failed: %w", r.Name(), err)
+		return nil, fmt.Errorf("decoding field list register '%s' (0x%04X) failed: %w: raw value 0x%X", r.Name(), r.Address(), ErrInvalidValue, intValue)
 	}
 	return fl, nil
 }
