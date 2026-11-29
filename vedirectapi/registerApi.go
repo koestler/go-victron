@@ -6,13 +6,12 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
+
 	"github.com/koestler/go-victron/veconst"
 	"github.com/koestler/go-victron/vedirect"
 	"github.com/koestler/go-victron/veproduct"
 	"github.com/koestler/go-victron/veregister"
-	"github.com/tarm/serial"
-	"strings"
-	"time"
 )
 
 // RegisterApi is the main struct for the VE.Direct serial protocol api. It allows to communicate with the device
@@ -25,22 +24,6 @@ type RegisterApi struct {
 }
 
 var ErrCtxDone = fmt.Errorf("context done")
-
-// NewSerialRegisterApi opens the given serial device, creates a new RegisterApi instance,
-// and tries to connect to the device over a serial connection.
-func NewSerialRegisterApi(serialDevice string, vdConfig vedirect.Config) (*RegisterApi, error) {
-	serialConfig := serial.Config{
-		Name:        serialDevice,
-		Baud:        19200,
-		ReadTimeout: time.Millisecond * 200,
-	}
-
-	if ioHandle, err := serial.OpenPort(&serialConfig); err != nil {
-		return nil, fmt.Errorf("cannot open port %s: %w", serialDevice, err)
-	} else {
-		return NewRegisterApi(ioHandle, vdConfig)
-	}
-}
 
 // NewRegisterApi creates a new RegisterApi instance and tries to connect to the device:
 // - sends a ping
