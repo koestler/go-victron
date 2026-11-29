@@ -60,10 +60,9 @@ func (vd *Vedirect) resetIoLogBuffers() {
 
 // Ping sends a ping command to the device and waits for a response.
 func (vd *Vedirect) Ping() (err error) {
-	if vd.cfg.DebugLogger != nil || vd.cfg.IoLogger != nil {
+	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("Ping() begin")
 		defer func() {
-			vd.ioLoggerLineEnd("Ping()")
 			vd.debugPrintf("Ping end err=%v", err)
 		}()
 	}
@@ -75,10 +74,9 @@ func (vd *Vedirect) Ping() (err error) {
 // GetDeviceId fetches what Victron Energy calls the device id.
 // It is not a serial number, but it is a product id which can be decoded using veproduct.
 func (vd *Vedirect) GetDeviceId() (deviceId uint16, err error) {
-	if vd.cfg.DebugLogger != nil || vd.cfg.IoLogger != nil {
+	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("GetDeviceId() begin")
 		defer func() {
-			vd.ioLoggerLineEnd("GetDeviceId() = 0x%X", deviceId)
 			vd.debugPrintf("GetDeviceId end deviceId=%x err=%v", deviceId, err)
 		}()
 	}
@@ -94,10 +92,9 @@ func (vd *Vedirect) GetDeviceId() (deviceId uint16, err error) {
 
 // GetUint fetches the addressed register assuming it contains an unsigned integer of 1, 2, 4 or 8 bytes.
 func (vd *Vedirect) GetUint(address uint16) (value uint64, err error) {
-	if vd.cfg.DebugLogger != nil || vd.cfg.IoLogger != nil {
+	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("GetUint(address=0x%X) begin", address)
 		defer func() {
-			vd.ioLoggerLineEnd("GetUint(0x%X) = %d", address, value)
 			vd.debugPrintf("GetUint end value=%d err=%v", value, err)
 		}()
 	}
@@ -113,10 +110,9 @@ func (vd *Vedirect) GetUint(address uint16) (value uint64, err error) {
 
 // GetInt fetches the addressed register assuming it contains a signed integer of 1, 2, 4 or 8 bytes.
 func (vd *Vedirect) GetInt(address uint16) (value int64, err error) {
-	if vd.cfg.DebugLogger != nil || vd.cfg.IoLogger != nil {
+	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("GetInt(address=0x%X) begin", address)
 		defer func() {
-			vd.ioLoggerLineEnd("GetInt(0x%X) = %d", address, value)
 			vd.debugPrintf("GetInt end value=%d err=%v", value, err)
 		}()
 	}
@@ -132,10 +128,9 @@ func (vd *Vedirect) GetInt(address uint16) (value int64, err error) {
 
 // GetString fetches the addressed register assuming it contains a string of arbitrary length.
 func (vd *Vedirect) GetString(address uint16) (value string, err error) {
-	if vd.cfg.DebugLogger != nil || vd.cfg.IoLogger != nil {
+	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("GetString(address=0x%X) begin", address)
 		defer func() {
-			vd.ioLoggerLineEnd("GetString(0x%X) = %s", address, value)
 			vd.debugPrintf("GetString end value=%v err=%v", value, err)
 		}()
 	}

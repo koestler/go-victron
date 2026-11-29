@@ -133,6 +133,8 @@ func (vd *Vedirect) VeCommand(command VeCommand, address uint16) (values []byte,
 }
 
 func (vd *Vedirect) sendReceive(cmd VeCommand, data []byte) (response []byte, err error) {
+	defer func() { vd.ioLoggerLineEnd("sendReceive(0x%X, %q), err=%v", cmd, data, err) }()
+
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("sendReceive(cmd=0x%X, data=%q) begin", cmd, data)
 		defer func() {

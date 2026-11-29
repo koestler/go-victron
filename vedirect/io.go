@@ -28,10 +28,10 @@ func (vd *Vedirect) recvUntil(needle byte) (data []byte, err error) {
 	}
 
 	data, err = vd.reader.ReadBytes(needle)
+	if vd.cfg.IoLogger != nil {
+		vd.logIoRxBuff = append(vd.logIoRxBuff, data...)
+	}
 	if err == nil {
-		if vd.cfg.IoLogger != nil {
-			vd.logIoRxBuff = append(vd.logIoRxBuff, data...)
-		}
 		data = data[:len(data)-1] // exclude delimiter
 	}
 	return
