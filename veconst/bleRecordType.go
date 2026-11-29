@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type BleRecordType uint8
 
 const (
@@ -26,6 +28,9 @@ var BleRecordTypeFactory BleRecordTypeFactoryType
 func (BleRecordTypeFactoryType) New(v uint8) BleRecordType { return BleRecordType(v) }
 
 func (BleRecordTypeFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return BleRecordType(v)
 }
 

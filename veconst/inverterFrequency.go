@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type InverterFrequency uint8
 
 const (
@@ -14,6 +16,9 @@ var InverterFrequencyFactory InverterFrequencyFactoryType
 func (InverterFrequencyFactoryType) New(v uint8) InverterFrequency { return InverterFrequency(v) }
 
 func (InverterFrequencyFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return InverterFrequency(v)
 }
 

@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type DcDcConverterError uint8
 
 const (
@@ -32,6 +34,9 @@ var DcDcConverterErrorFactory DcDcConverterErrorFactoryType
 func (DcDcConverterErrorFactoryType) New(v uint8) DcDcConverterError { return DcDcConverterError(v) }
 
 func (DcDcConverterErrorFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return DcDcConverterError(v)
 }
 

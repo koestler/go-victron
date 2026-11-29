@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type InverterWarningReason uint8
 type InverterWarningReasons uint16
 
@@ -23,6 +25,9 @@ func (InverterWarningReasonsFactoryType) New(v uint16) InverterWarningReasons {
 }
 
 func (InverterWarningReasonsFactoryType) NewFieldList(v uint) EnumSet {
+	if v > math.MaxUint16 {
+		return invalidEnumSet{v}
+	}
 	return InverterWarningReasons(v)
 }
 

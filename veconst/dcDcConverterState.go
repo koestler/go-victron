@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type DcDcConverterState uint8
 
 const (
@@ -22,6 +24,9 @@ var DcDcConverterStateFactory DcDcConverterStateFactoryType
 func (DcDcConverterStateFactoryType) New(v uint8) DcDcConverterState { return DcDcConverterState(v) }
 
 func (DcDcConverterStateFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return DcDcConverterState(v)
 }
 

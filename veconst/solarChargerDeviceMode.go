@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type SolarChargerDeviceMode uint8
 
 const (
@@ -17,6 +19,9 @@ func (SolarChargerDeviceModeFactoryType) New(v uint8) SolarChargerDeviceMode {
 }
 
 func (SolarChargerDeviceModeFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return SolarChargerDeviceMode(v)
 }
 

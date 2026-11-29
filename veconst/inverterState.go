@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type InverterState uint8
 
 const (
@@ -31,6 +33,9 @@ var InverterStateFactory InverterStateFactoryType
 func (InverterStateFactoryType) New(v uint8) InverterState { return InverterState(v) }
 
 func (InverterStateFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return InverterState(v)
 }
 

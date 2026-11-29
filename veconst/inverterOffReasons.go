@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type InverterOffReason uint8
 type InverterOffReasons uint32
 
@@ -20,6 +22,9 @@ func (InverterOffReasonsFactoryType) New(v uint32) InverterOffReasons {
 }
 
 func (InverterOffReasonsFactoryType) NewFieldList(v uint) EnumSet {
+	if v > math.MaxUint32 {
+		return invalidEnumSet{v}
+	}
 	return InverterOffReasons(v)
 }
 

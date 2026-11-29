@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type BmvAuxMode uint8
 
 const (
@@ -16,6 +18,9 @@ var BmvAuxModeFactory BmvAuxModeFactoryType
 func (BmvAuxModeFactoryType) New(v uint8) BmvAuxMode { return BmvAuxMode(v) }
 
 func (BmvAuxModeFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return BmvAuxMode(v)
 }
 

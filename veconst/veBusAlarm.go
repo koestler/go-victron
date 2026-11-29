@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type VeBusAlarm uint8
 
 const (
@@ -16,6 +18,9 @@ var VeBusAlarmFactory VeBusAlarmFactoryType
 func (VeBusAlarmFactoryType) New(v uint8) VeBusAlarm { return VeBusAlarm(v) }
 
 func (VeBusAlarmFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return VeBusAlarm(v)
 }
 

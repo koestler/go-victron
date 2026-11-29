@@ -8,6 +8,7 @@
 - vedirect: ping validates response, fail on unknown flag
 - check int size, support 24 bit values well
 - vedirect: resynchronize on a fresh colon
+- veconst: factories return an an invalid enum / enum for raw values that over- or underflow
 - Require Go 1.24.
 
 ## 0.5.0

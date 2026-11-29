@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 // SolarChargerError is a solar charger error code.
 type SolarChargerError uint8
 
@@ -33,6 +35,9 @@ var SolarChargerErrorFactory SolarChargerErrorFactoryType
 func (SolarChargerErrorFactoryType) New(v uint8) SolarChargerError { return SolarChargerError(v) }
 
 func (SolarChargerErrorFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return SolarChargerError(v)
 }
 

@@ -1,6 +1,8 @@
 // Package veconst contains various enum values used by the VE.Direct, the VE.Bus and the BLE protocols.
 package veconst
 
+import "fmt"
+
 type Enum interface {
 	Idx() int
 	String() string
@@ -45,3 +47,16 @@ func knownBits[T Enum](f factory[T]) uint32 {
 	}
 	return known
 }
+
+// invalidEnum is returned by the factories for raw values that do not fit the enum's underlying type.
+type invalidEnum struct{ raw int }
+
+func (e invalidEnum) Idx() int       { return e.raw }
+func (e invalidEnum) String() string { return fmt.Sprintf("invalid(%d)", e.raw) }
+func (invalidEnum) Valid() bool      { return false }
+
+// invalidEnumSet is returned by the factories for raw values that do not fit the set's underlying type.
+type invalidEnumSet struct{ raw uint }
+
+func (invalidEnumSet) Fields() map[Enum]bool { return map[Enum]bool{} }
+func (invalidEnumSet) Valid() bool           { return false }

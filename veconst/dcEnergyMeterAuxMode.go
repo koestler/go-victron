@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type DcEnergyMeterAuxMode uint8
 
 const (
@@ -17,6 +19,9 @@ func (DcEnergyMeterAuxModeFactoryType) New(v uint8) DcEnergyMeterAuxMode {
 }
 
 func (DcEnergyMeterAuxModeFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return DcEnergyMeterAuxMode(v)
 }
 

@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type BooleanInactiveActive uint8
 
 const (
@@ -16,6 +18,9 @@ func (BooleanInactiveActiveFactoryType) New(v uint8) BooleanInactiveActive {
 }
 
 func (BooleanInactiveActiveFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return BooleanInactiveActive(v)
 }
 

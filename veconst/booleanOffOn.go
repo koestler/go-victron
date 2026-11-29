@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type BooleanOffOn uint8
 
 const (
@@ -14,6 +16,9 @@ var BooleanOffOnFactory BooleanOffOnFactoryType
 func (BooleanOffOnFactoryType) New(v uint8) BooleanOffOn { return BooleanOffOn(v) }
 
 func (BooleanOffOnFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return BooleanOffOn(v)
 }
 

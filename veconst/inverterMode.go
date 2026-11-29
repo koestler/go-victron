@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type InverterMode uint8
 
 const (
@@ -17,6 +19,9 @@ var InverterModeFactory InverterModeFactoryType
 func (InverterModeFactoryType) New(v uint8) InverterMode { return InverterMode(v) }
 
 func (InverterModeFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return InverterMode(v)
 }
 

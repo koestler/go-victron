@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type MultiRsActiveInput uint8
 
 const (
@@ -16,6 +18,9 @@ var MultiRsActiveInputFactory MultiRsActiveInputFactoryType
 func (MultiRsActiveInputFactoryType) New(v uint8) MultiRsActiveInput { return MultiRsActiveInput(v) }
 
 func (MultiRsActiveInputFactoryType) NewEnum(v int) Enum {
+	if v < 0 || v > math.MaxUint8 {
+		return invalidEnum{v}
+	}
 	return MultiRsActiveInput(v)
 }
 

@@ -1,5 +1,7 @@
 package veconst
 
+import "math"
+
 type SolarOffReason uint8
 type SolarOffReasons uint32
 
@@ -23,6 +25,9 @@ func (SolarOffReasonsFactoryType) New(v uint32) SolarOffReasons {
 }
 
 func (SolarOffReasonsFactoryType) NewFieldList(v uint) EnumSet {
+	if v > math.MaxUint32 {
+		return invalidEnumSet{v}
+	}
 	return SolarOffReasons(v)
 }
 
