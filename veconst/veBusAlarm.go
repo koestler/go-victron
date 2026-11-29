@@ -1,7 +1,6 @@
 package veconst
 
 type VeBusAlarm uint8
-type VeBusAlarmFactoryType struct{}
 
 const (
 	VeBusAlarmNoAlarm   VeBusAlarm = 0
@@ -10,45 +9,43 @@ const (
 	VeBusAlarmUndefined VeBusAlarm = 3
 )
 
-var veBusAlarmMap = map[VeBusAlarm]string{
-	VeBusAlarmNoAlarm:   "No Alarm",
-	VeBusAlarmWarning:   "Warning",
-	VeBusAlarmAlarm:     "Alarm",
-	VeBusAlarmUndefined: "Undefined",
-}
+type VeBusAlarmFactoryType struct{}
+
 var VeBusAlarmFactory VeBusAlarmFactoryType
 
-func (f VeBusAlarmFactoryType) New(v uint8) (VeBusAlarm, error) {
-	s := VeBusAlarm(v)
-	if _, ok := veBusAlarmMap[s]; !ok {
-		return VeBusAlarmUndefined, ErrInvalidEnumIdx
-	}
-	return s, nil
-}
+func (VeBusAlarmFactoryType) New(v uint8) VeBusAlarm { return VeBusAlarm(v) }
 
-func (f VeBusAlarmFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
+func (VeBusAlarmFactoryType) List() []VeBusAlarm {
+	return []VeBusAlarm{
+		VeBusAlarmNoAlarm,
+		VeBusAlarmWarning,
+		VeBusAlarmAlarm,
+		VeBusAlarmUndefined,
 	}
-	return f.New(u)
-}
-
-func (f VeBusAlarmFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(veBusAlarmMap))
-	for k, v := range veBusAlarmMap {
-		ret[int(k)] = v
-	}
-	return ret
 }
 
 func (s VeBusAlarm) Idx() int {
 	return int(s)
 }
 
+func (s VeBusAlarm) Valid() bool {
+	switch s {
+	case VeBusAlarmNoAlarm, VeBusAlarmWarning, VeBusAlarmAlarm, VeBusAlarmUndefined:
+		return true
+	}
+	return false
+}
+
 func (s VeBusAlarm) String() string {
-	if v, ok := veBusAlarmMap[s]; ok {
-		return v
+	switch s {
+	case VeBusAlarmNoAlarm:
+		return "No Alarm"
+	case VeBusAlarmWarning:
+		return "Warning"
+	case VeBusAlarmAlarm:
+		return "Alarm"
+	case VeBusAlarmUndefined:
+		return "Undefined"
 	}
 	return ""
 }

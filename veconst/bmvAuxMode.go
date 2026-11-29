@@ -1,7 +1,6 @@
 package veconst
 
 type BmvAuxMode uint8
-type BmvAuxModeFactoryType struct{}
 
 const (
 	BmvAuxModeStarterVoltage  BmvAuxMode = 0
@@ -10,45 +9,38 @@ const (
 	BmvAuxModeDisabled        BmvAuxMode = 3
 )
 
-var bmvAuxModeMap = map[BmvAuxMode]string{
-	BmvAuxModeStarterVoltage:  "Starter voltage",
-	BmvAuxModeMidpointVoltage: "Mid-point voltage",
-	BmvAuxModeTemperature:     "Temperature",
-	BmvAuxModeDisabled:        "Disabled",
-}
+type BmvAuxModeFactoryType struct{}
+
 var BmvAuxModeFactory BmvAuxModeFactoryType
 
-func (f BmvAuxModeFactoryType) New(v uint8) (BmvAuxMode, error) {
-	s := BmvAuxMode(v)
-	if _, ok := bmvAuxModeMap[s]; !ok {
-		return BmvAuxModeDisabled, ErrInvalidEnumIdx
-	}
-	return s, nil
-}
+func (BmvAuxModeFactoryType) New(v uint8) BmvAuxMode { return BmvAuxMode(v) }
 
-func (f BmvAuxModeFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
-	}
-	return f.New(u)
-}
-
-func (f BmvAuxModeFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(bmvAuxModeMap))
-	for k, v := range bmvAuxModeMap {
-		ret[int(k)] = v
-	}
-	return ret
+func (BmvAuxModeFactoryType) List() []BmvAuxMode {
+	return []BmvAuxMode{BmvAuxModeStarterVoltage, BmvAuxModeMidpointVoltage, BmvAuxModeTemperature, BmvAuxModeDisabled}
 }
 
 func (s BmvAuxMode) Idx() int {
 	return int(s)
 }
 
+func (s BmvAuxMode) Valid() bool {
+	switch s {
+	case BmvAuxModeStarterVoltage, BmvAuxModeMidpointVoltage, BmvAuxModeTemperature, BmvAuxModeDisabled:
+		return true
+	}
+	return false
+}
+
 func (s BmvAuxMode) String() string {
-	if v, ok := bmvAuxModeMap[s]; ok {
-		return v
+	switch s {
+	case BmvAuxModeStarterVoltage:
+		return "Starter voltage"
+	case BmvAuxModeMidpointVoltage:
+		return "Mid-point voltage"
+	case BmvAuxModeTemperature:
+		return "Temperature"
+	case BmvAuxModeDisabled:
+		return "Disabled"
 	}
 	return ""
 }

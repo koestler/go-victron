@@ -2,7 +2,6 @@ package veconst
 
 // SolarChargerError is a solar charger error code.
 type SolarChargerError uint8
-type SolarChargerErrorFactoryType struct{}
 
 const (
 	SolarChargerErrorNoError                           SolarChargerError = 0
@@ -27,61 +26,110 @@ const (
 	SolarChargerErrorUnknown                           SolarChargerError = 255
 )
 
-var solarChargerErrorMap = map[SolarChargerError]string{
-	SolarChargerErrorNoError:                           "No error",
-	SolarChargerErrorBatteryVoltageTooHigh:             "Battery voltage too high",
-	SolarChargerErrorChargerInternalTemperatureTooHigh: "Charger internal temperature too high",
-	SolarChargerErrorChargerExcessiveOutputCurrent:     "Charger excessive output current",
-	SolarChargerErrorChargerCurrentPolarityReversed:    "Charger current polarity reversed",
-	SolarChargerErrorChargerBulkTimeExpired:            "Charger bulk time expired (when 10 hour bulk time protection active)",
-	SolarChargerErrorChargerCurrentSensorIssue:         "Charger current sensor issue (bias not within expected limits during off state)",
-	SolarChargerErrorChargerTerminalsOverheated:        "Charger terminals overheated",
-	SolarChargerErrorConverterIssue:                    "Converter issue (dual converter models, one of the converters is not working)",
-	SolarChargerErrorInputVoltageTooHigh:               "Input voltage too high",
-	SolarChargerErrorInputExcessiveCurrent:             "Input excessive current",
-	SolarChargerErrorInputShutdownBatteryVoltage:       "Input shutdown (due to excessive battery voltage)",
-	SolarChargerErrorInputShutdownCurrentFlowing:       "Input shutdown (current flowing while the converter is switched off)",
-	SolarChargerErrorIncompatibleDeviceInTheNetwork:    "Incompatible device in the network (for synchronized charging)",
-	SolarChargerErrorBmsConnectionLost:                 "BMS connection lost",
-	SolarChargerErrorNetworkMisconfigured:              "Network misconfigured (e.g. combining ESS with ve.smart networking)",
-	SolarChargerErrorCalibrationDataLost:               "Calibration data lost",
-	SolarChargerErrorIncompatibleFirmware:              "Incompatible firmware (i.e. not for this model)",
-	SolarChargerErrorSettingsDataInvalid:               "Settings data invalid / corrupted (use restore to defaults and set to recover)",
-	SolarChargerErrorUnknown:                           "Unknown error",
-}
+type SolarChargerErrorFactoryType struct{}
+
 var SolarChargerErrorFactory SolarChargerErrorFactoryType
 
-func (f SolarChargerErrorFactoryType) New(v uint8) (SolarChargerError, error) {
-	s := SolarChargerError(v)
-	if _, ok := solarChargerErrorMap[s]; !ok {
-		return SolarChargerErrorUnknown, ErrInvalidEnumIdx
-	}
-	return s, nil
-}
+func (SolarChargerErrorFactoryType) New(v uint8) SolarChargerError { return SolarChargerError(v) }
 
-func (f SolarChargerErrorFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
+func (SolarChargerErrorFactoryType) List() []SolarChargerError {
+	return []SolarChargerError{
+		SolarChargerErrorNoError,
+		SolarChargerErrorBatteryVoltageTooHigh,
+		SolarChargerErrorChargerInternalTemperatureTooHigh,
+		SolarChargerErrorChargerExcessiveOutputCurrent,
+		SolarChargerErrorChargerCurrentPolarityReversed,
+		SolarChargerErrorChargerBulkTimeExpired,
+		SolarChargerErrorChargerCurrentSensorIssue,
+		SolarChargerErrorChargerTerminalsOverheated,
+		SolarChargerErrorConverterIssue,
+		SolarChargerErrorInputVoltageTooHigh,
+		SolarChargerErrorInputExcessiveCurrent,
+		SolarChargerErrorInputShutdownBatteryVoltage,
+		SolarChargerErrorInputShutdownCurrentFlowing,
+		SolarChargerErrorIncompatibleDeviceInTheNetwork,
+		SolarChargerErrorBmsConnectionLost,
+		SolarChargerErrorNetworkMisconfigured,
+		SolarChargerErrorCalibrationDataLost,
+		SolarChargerErrorIncompatibleFirmware,
+		SolarChargerErrorSettingsDataInvalid,
+		SolarChargerErrorUnknown,
 	}
-	return f.New(u)
-}
-
-func (f SolarChargerErrorFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(solarChargerErrorMap))
-	for k, v := range solarChargerErrorMap {
-		ret[int(k)] = v
-	}
-	return ret
 }
 
 func (s SolarChargerError) Idx() int {
 	return int(s)
 }
 
+func (s SolarChargerError) Valid() bool {
+	switch s {
+	case SolarChargerErrorNoError,
+		SolarChargerErrorBatteryVoltageTooHigh,
+		SolarChargerErrorChargerInternalTemperatureTooHigh,
+		SolarChargerErrorChargerExcessiveOutputCurrent,
+		SolarChargerErrorChargerCurrentPolarityReversed,
+		SolarChargerErrorChargerBulkTimeExpired,
+		SolarChargerErrorChargerCurrentSensorIssue,
+		SolarChargerErrorChargerTerminalsOverheated,
+		SolarChargerErrorConverterIssue,
+		SolarChargerErrorInputVoltageTooHigh,
+		SolarChargerErrorInputExcessiveCurrent,
+		SolarChargerErrorInputShutdownBatteryVoltage,
+		SolarChargerErrorInputShutdownCurrentFlowing,
+		SolarChargerErrorIncompatibleDeviceInTheNetwork,
+		SolarChargerErrorBmsConnectionLost,
+		SolarChargerErrorNetworkMisconfigured,
+		SolarChargerErrorCalibrationDataLost,
+		SolarChargerErrorIncompatibleFirmware,
+		SolarChargerErrorSettingsDataInvalid,
+		SolarChargerErrorUnknown:
+		return true
+	}
+	return false
+}
+
 func (s SolarChargerError) String() string {
-	if v, ok := solarChargerErrorMap[s]; ok {
-		return v
+	switch s {
+	case SolarChargerErrorNoError:
+		return "No error"
+	case SolarChargerErrorBatteryVoltageTooHigh:
+		return "Battery voltage too high"
+	case SolarChargerErrorChargerInternalTemperatureTooHigh:
+		return "Charger internal temperature too high"
+	case SolarChargerErrorChargerExcessiveOutputCurrent:
+		return "Charger excessive output current"
+	case SolarChargerErrorChargerCurrentPolarityReversed:
+		return "Charger current polarity reversed"
+	case SolarChargerErrorChargerBulkTimeExpired:
+		return "Charger bulk time expired (when 10 hour bulk time protection active)"
+	case SolarChargerErrorChargerCurrentSensorIssue:
+		return "Charger current sensor issue (bias not within expected limits during off state)"
+	case SolarChargerErrorChargerTerminalsOverheated:
+		return "Charger terminals overheated"
+	case SolarChargerErrorConverterIssue:
+		return "Converter issue (dual converter models, one of the converters is not working)"
+	case SolarChargerErrorInputVoltageTooHigh:
+		return "Input voltage too high"
+	case SolarChargerErrorInputExcessiveCurrent:
+		return "Input excessive current"
+	case SolarChargerErrorInputShutdownBatteryVoltage:
+		return "Input shutdown (due to excessive battery voltage)"
+	case SolarChargerErrorInputShutdownCurrentFlowing:
+		return "Input shutdown (current flowing while the converter is switched off)"
+	case SolarChargerErrorIncompatibleDeviceInTheNetwork:
+		return "Incompatible device in the network (for synchronized charging)"
+	case SolarChargerErrorBmsConnectionLost:
+		return "BMS connection lost"
+	case SolarChargerErrorNetworkMisconfigured:
+		return "Network misconfigured (e.g. combining ESS with ve.smart networking)"
+	case SolarChargerErrorCalibrationDataLost:
+		return "Calibration data lost"
+	case SolarChargerErrorIncompatibleFirmware:
+		return "Incompatible firmware (i.e. not for this model)"
+	case SolarChargerErrorSettingsDataInvalid:
+		return "Settings data invalid / corrupted (use restore to defaults and set to recover)"
+	case SolarChargerErrorUnknown:
+		return "Unknown error"
 	}
 	return ""
 }

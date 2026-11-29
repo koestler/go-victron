@@ -1,7 +1,6 @@
 package veconst
 
 type InverterState uint8
-type InverterStateFactoryType struct{}
 
 const (
 	InverterStateOff                InverterState = 0
@@ -25,60 +24,106 @@ const (
 	InverterStateUnavailable        InverterState = 255
 )
 
-var inverterStateMap = map[InverterState]string{
-	InverterStateOff:                "Off",
-	InverterStateLowPower:           "Low Power",
-	InverterStateFault:              "Fault",
-	InverterStateBulk:               "Bulk",
-	InverterStateAbsorption:         "Absorption",
-	InverterStateFloat:              "Float",
-	InverterStateStorage:            "Storage",
-	InverterStateEqualize:           "Equalize",
-	InverterStatePassthru:           "Passthru",
-	InverterStateInverting:          "Inverting",
-	InverterStatePowerAssist:        "Power assist",
-	InverterStatePowerSupply:        "Power supply",
-	InverterStateSustain:            "Sustain",
-	InverterStateWakeUp:             "Wake-Up",
-	InverterStateRepeatedAbsorption: "Repeated absorption",
-	InverterStateAutoEqualize:       "Auto equalize / Recondition",
-	InverterStateBatterySafe:        "BatterySafe",
-	InverterStateExternalControl:    "External control",
-	InverterStateUnavailable:        "Unavailable",
-}
+type InverterStateFactoryType struct{}
+
 var InverterStateFactory InverterStateFactoryType
 
-func (f InverterStateFactoryType) New(v uint8) (InverterState, error) {
-	s := InverterState(v)
-	if _, ok := inverterStateMap[s]; !ok {
-		return InverterStateUnavailable, ErrInvalidEnumIdx
-	}
-	return s, nil
-}
+func (InverterStateFactoryType) New(v uint8) InverterState { return InverterState(v) }
 
-func (f InverterStateFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
+func (InverterStateFactoryType) List() []InverterState {
+	return []InverterState{
+		InverterStateOff,
+		InverterStateLowPower,
+		InverterStateFault,
+		InverterStateBulk,
+		InverterStateAbsorption,
+		InverterStateFloat,
+		InverterStateStorage,
+		InverterStateEqualize,
+		InverterStatePassthru,
+		InverterStateInverting,
+		InverterStatePowerAssist,
+		InverterStatePowerSupply,
+		InverterStateSustain,
+		InverterStateWakeUp,
+		InverterStateRepeatedAbsorption,
+		InverterStateAutoEqualize,
+		InverterStateBatterySafe,
+		InverterStateExternalControl,
+		InverterStateUnavailable,
 	}
-	return f.New(u)
-}
-
-func (f InverterStateFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(inverterStateMap))
-	for k, v := range inverterStateMap {
-		ret[int(k)] = v
-	}
-	return ret
 }
 
 func (s InverterState) Idx() int {
 	return int(s)
 }
 
+func (s InverterState) Valid() bool {
+	switch s {
+	case InverterStateOff,
+		InverterStateLowPower,
+		InverterStateFault,
+		InverterStateBulk,
+		InverterStateAbsorption,
+		InverterStateFloat,
+		InverterStateStorage,
+		InverterStateEqualize,
+		InverterStatePassthru,
+		InverterStateInverting,
+		InverterStatePowerAssist,
+		InverterStatePowerSupply,
+		InverterStateSustain,
+		InverterStateWakeUp,
+		InverterStateRepeatedAbsorption,
+		InverterStateAutoEqualize,
+		InverterStateBatterySafe,
+		InverterStateExternalControl,
+		InverterStateUnavailable:
+		return true
+	}
+	return false
+}
+
 func (s InverterState) String() string {
-	if v, ok := inverterStateMap[s]; ok {
-		return v
+	switch s {
+	case InverterStateOff:
+		return "Off"
+	case InverterStateLowPower:
+		return "Low Power"
+	case InverterStateFault:
+		return "Fault"
+	case InverterStateBulk:
+		return "Bulk"
+	case InverterStateAbsorption:
+		return "Absorption"
+	case InverterStateFloat:
+		return "Float"
+	case InverterStateStorage:
+		return "Storage"
+	case InverterStateEqualize:
+		return "Equalize"
+	case InverterStatePassthru:
+		return "Passthru"
+	case InverterStateInverting:
+		return "Inverting"
+	case InverterStatePowerAssist:
+		return "Power assist"
+	case InverterStatePowerSupply:
+		return "Power supply"
+	case InverterStateSustain:
+		return "Sustain"
+	case InverterStateWakeUp:
+		return "Wake-Up"
+	case InverterStateRepeatedAbsorption:
+		return "Repeated absorption"
+	case InverterStateAutoEqualize:
+		return "Auto equalize / Recondition"
+	case InverterStateBatterySafe:
+		return "BatterySafe"
+	case InverterStateExternalControl:
+		return "External control"
+	case InverterStateUnavailable:
+		return "Unavailable"
 	}
 	return ""
 }

@@ -2,7 +2,6 @@ package veconst
 
 type InverterWarningReason uint8
 type InverterWarningReasons uint16
-type InverterWarningReasonsFactoryType struct{}
 
 const (
 	InverterWarningReasonLowBatVoltage  InverterWarningReason = 0
@@ -15,45 +14,40 @@ const (
 	InverterWarningReasonHighAcVoltage  InverterWarningReason = 11
 )
 
-var inverterWarningReasonMap = map[InverterWarningReason]string{
-	InverterWarningReasonLowBatVoltage:  "Low battery voltage",
-	InverterWarningReasonHighBatVoltage: "High battery voltage",
-	InverterWarningReasonLowTemp:        "Low temperature",
-	InverterWarningReasonHighTemp:       "High temperature",
-	InverterWarningReasonOverload:       "Overload",
-	InverterWarningReasonPoorDC:         "Poor DC connection",
-	InverterWarningReasonLowAcVoltage:   "Low AC-output voltage",
-	InverterWarningReasonHighAcVoltage:  "High AC-output voltage",
-}
+type InverterWarningReasonsFactoryType struct{}
+
 var InverterWarningReasonFactory InverterWarningReasonsFactoryType
 
-func (f InverterWarningReasonsFactoryType) New(v uint16) (InverterWarningReasons, error) {
-	return InverterWarningReasons(v), nil
+func (InverterWarningReasonsFactoryType) New(v uint16) InverterWarningReasons {
+	return InverterWarningReasons(v)
 }
 
-func (f InverterWarningReasonsFactoryType) NewFieldList(v uint) (FieldList, error) {
-	return f.New(uint16(v))
-}
-
-func (f InverterWarningReasonsFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(inverterWarningReasonMap))
-	for k, v := range inverterWarningReasonMap {
-		ret[int(k)] = v
+func (InverterWarningReasonsFactoryType) List() []InverterWarningReason {
+	return []InverterWarningReason{
+		InverterWarningReasonLowBatVoltage,
+		InverterWarningReasonHighBatVoltage,
+		InverterWarningReasonLowTemp,
+		InverterWarningReasonHighTemp,
+		InverterWarningReasonOverload,
+		InverterWarningReasonPoorDC,
+		InverterWarningReasonLowAcVoltage,
+		InverterWarningReasonHighAcVoltage,
 	}
-	return ret
 }
 
 func (l InverterWarningReasons) Decode() map[InverterWarningReason]bool {
-	ret := make(map[InverterWarningReason]bool, len(inverterWarningReasonMap))
-	for i := range inverterWarningReasonMap {
-		ret[i] = l&(1<<i) != 0
+	ret := make(map[InverterWarningReason]bool)
+	for i := InverterWarningReason(0); i < 16; i++ {
+		if i.Valid() {
+			ret[i] = l&(1<<i) != 0
+		}
 	}
 	return ret
 }
 
-func (l InverterWarningReasons) Fields() map[Field]bool {
+func (l InverterWarningReasons) Fields() map[Enum]bool {
 	m := l.Decode()
-	ret := make(map[Field]bool, len(m))
+	ret := make(map[Enum]bool, len(m))
 	for i, v := range m {
 		ret[i] = v
 	}
@@ -64,9 +58,35 @@ func (s InverterWarningReason) Idx() int {
 	return int(s)
 }
 
+func (s InverterWarningReason) Valid() bool {
+	switch s {
+	case InverterWarningReasonLowBatVoltage, InverterWarningReasonHighBatVoltage,
+		InverterWarningReasonLowTemp, InverterWarningReasonHighTemp,
+		InverterWarningReasonOverload, InverterWarningReasonPoorDC,
+		InverterWarningReasonLowAcVoltage, InverterWarningReasonHighAcVoltage:
+		return true
+	}
+	return false
+}
+
 func (s InverterWarningReason) String() string {
-	if v, ok := inverterWarningReasonMap[s]; ok {
-		return v
+	switch s {
+	case InverterWarningReasonLowBatVoltage:
+		return "Low battery voltage"
+	case InverterWarningReasonHighBatVoltage:
+		return "High battery voltage"
+	case InverterWarningReasonLowTemp:
+		return "Low temperature"
+	case InverterWarningReasonHighTemp:
+		return "High temperature"
+	case InverterWarningReasonOverload:
+		return "Overload"
+	case InverterWarningReasonPoorDC:
+		return "Poor DC connection"
+	case InverterWarningReasonLowAcVoltage:
+		return "Low AC-output voltage"
+	case InverterWarningReasonHighAcVoltage:
+		return "High AC-output voltage"
 	}
 	return ""
 }

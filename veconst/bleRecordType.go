@@ -19,31 +19,66 @@ const (
 	BleDCEnergyMeter       BleRecordType = 0x0d
 )
 
-var bleRecordTypeMap = map[BleRecordType]string{
-	BleTestRecord:          "Test record",
-	BleSolarCharger:        "Solar charger",
-	BleBatteryMonitor:      "Battery monitor",
-	BleInverter:            "Inverter",
-	BleDCDCConverter:       "DC/DC converter",
-	BleSmartLithium:        "SmartLithium",
-	BleInverterRS:          "Inverter RS",
-	BleGXDevice:            "GX-Device",
-	BleACCharger:           "AC charger",
-	BleSmartBatteryProtect: "Smart Battery Protect",
-	BleLynxSmartBMS:        "Lynx Smart BMS",
-	BleMultiRS:             "Multi RS",
-	BleVEBus:               "VE.Bus",
-	BleDCEnergyMeter:       "DC energy meter",
+type BleRecordTypeFactoryType struct{}
+
+var BleRecordTypeFactory BleRecordTypeFactoryType
+
+func (BleRecordTypeFactoryType) New(v uint8) BleRecordType { return BleRecordType(v) }
+
+func (BleRecordTypeFactoryType) List() []BleRecordType {
+	return []BleRecordType{
+		BleTestRecord, BleSolarCharger, BleBatteryMonitor, BleInverter,
+		BleDCDCConverter, BleSmartLithium, BleInverterRS, BleGXDevice,
+		BleACCharger, BleSmartBatteryProtect, BleLynxSmartBMS, BleMultiRS,
+		BleVEBus, BleDCEnergyMeter,
+	}
 }
 
-func (rt BleRecordType) Exists() bool {
-	_, ok := bleRecordTypeMap[rt]
-	return ok
+func (rt BleRecordType) Idx() int {
+	return int(rt)
+}
+
+func (rt BleRecordType) Valid() bool {
+	switch rt {
+	case BleTestRecord, BleSolarCharger, BleBatteryMonitor, BleInverter,
+		BleDCDCConverter, BleSmartLithium, BleInverterRS, BleGXDevice,
+		BleACCharger, BleSmartBatteryProtect, BleLynxSmartBMS, BleMultiRS,
+		BleVEBus, BleDCEnergyMeter:
+		return true
+	}
+	return false
 }
 
 func (rt BleRecordType) String() string {
-	if v, ok := bleRecordTypeMap[rt]; ok {
-		return v
+	switch rt {
+	case BleTestRecord:
+		return "Test record"
+	case BleSolarCharger:
+		return "Solar charger"
+	case BleBatteryMonitor:
+		return "Battery monitor"
+	case BleInverter:
+		return "Inverter"
+	case BleDCDCConverter:
+		return "DC/DC converter"
+	case BleSmartLithium:
+		return "SmartLithium"
+	case BleInverterRS:
+		return "Inverter RS"
+	case BleGXDevice:
+		return "GX-Device"
+	case BleACCharger:
+		return "AC charger"
+	case BleSmartBatteryProtect:
+		return "Smart Battery Protect"
+	case BleLynxSmartBMS:
+		return "Lynx Smart BMS"
+	case BleMultiRS:
+		return "Multi RS"
+	case BleVEBus:
+		return "VE.Bus"
+	case BleDCEnergyMeter:
+		return "DC energy meter"
 	}
 	return ""
 }

@@ -1,7 +1,6 @@
 package veconst
 
 type DcDcConverterState uint8
-type DcDcConverterStateFactoryType struct{}
 
 const (
 	DcDcConverterStateNotCharging        DcDcConverterState = 0
@@ -16,51 +15,70 @@ const (
 	DcDcConverterStateUnavailable        DcDcConverterState = 255
 )
 
-var dcDcConverterStateMap = map[DcDcConverterState]string{
-	DcDcConverterStateNotCharging:        "Not charging",
-	DcDcConverterStateFault:              "Fault",
-	DcDcConverterStateBulkCharging:       "Bulk Charging",
-	DcDcConverterStateAbsorptionCharging: "Absorption Charging",
-	DcDcConverterStateFloatCharging:      "Float Charging",
-	DcDcConverterStateManualEqualise:     "Manual Equalise",
-	DcDcConverterStateWakeUp:             "Wake-Up",
-	DcDcConverterStateAutoEqualise:       "Auto Equalise",
-	DcDcConverterStateExternalControl:    "External Control",
-	DcDcConverterStateUnavailable:        "Unavailable",
-}
+type DcDcConverterStateFactoryType struct{}
+
 var DcDcConverterStateFactory DcDcConverterStateFactoryType
 
-func (f DcDcConverterStateFactoryType) New(v uint8) (DcDcConverterState, error) {
-	s := DcDcConverterState(v)
-	if _, ok := dcDcConverterStateMap[s]; !ok {
-		return DcDcConverterStateUnavailable, ErrInvalidEnumIdx
-	}
-	return s, nil
-}
+func (DcDcConverterStateFactoryType) New(v uint8) DcDcConverterState { return DcDcConverterState(v) }
 
-func (f DcDcConverterStateFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
+func (DcDcConverterStateFactoryType) List() []DcDcConverterState {
+	return []DcDcConverterState{
+		DcDcConverterStateNotCharging,
+		DcDcConverterStateFault,
+		DcDcConverterStateBulkCharging,
+		DcDcConverterStateAbsorptionCharging,
+		DcDcConverterStateFloatCharging,
+		DcDcConverterStateManualEqualise,
+		DcDcConverterStateWakeUp,
+		DcDcConverterStateAutoEqualise,
+		DcDcConverterStateExternalControl,
+		DcDcConverterStateUnavailable,
 	}
-	return f.New(u)
-}
-
-func (f DcDcConverterStateFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(dcDcConverterStateMap))
-	for k, v := range dcDcConverterStateMap {
-		ret[int(k)] = v
-	}
-	return ret
 }
 
 func (s DcDcConverterState) Idx() int {
 	return int(s)
 }
 
+func (s DcDcConverterState) Valid() bool {
+	switch s {
+	case DcDcConverterStateNotCharging,
+		DcDcConverterStateFault,
+		DcDcConverterStateBulkCharging,
+		DcDcConverterStateAbsorptionCharging,
+		DcDcConverterStateFloatCharging,
+		DcDcConverterStateManualEqualise,
+		DcDcConverterStateWakeUp,
+		DcDcConverterStateAutoEqualise,
+		DcDcConverterStateExternalControl,
+		DcDcConverterStateUnavailable:
+		return true
+	}
+	return false
+}
+
 func (s DcDcConverterState) String() string {
-	if v, ok := dcDcConverterStateMap[s]; ok {
-		return v
+	switch s {
+	case DcDcConverterStateNotCharging:
+		return "Not charging"
+	case DcDcConverterStateFault:
+		return "Fault"
+	case DcDcConverterStateBulkCharging:
+		return "Bulk Charging"
+	case DcDcConverterStateAbsorptionCharging:
+		return "Absorption Charging"
+	case DcDcConverterStateFloatCharging:
+		return "Float Charging"
+	case DcDcConverterStateManualEqualise:
+		return "Manual Equalise"
+	case DcDcConverterStateWakeUp:
+		return "Wake-Up"
+	case DcDcConverterStateAutoEqualise:
+		return "Auto Equalise"
+	case DcDcConverterStateExternalControl:
+		return "External Control"
+	case DcDcConverterStateUnavailable:
+		return "Unavailable"
 	}
 	return ""
 }

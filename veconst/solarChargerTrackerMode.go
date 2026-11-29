@@ -1,7 +1,6 @@
 package veconst
 
 type SolarChargerTrackerMode uint8
-type SolarChargerTrackerModeFactoryType struct{}
 
 const (
 	SolarChargerTrackerModeOff                   SolarChargerTrackerMode = 0
@@ -9,44 +8,42 @@ const (
 	SolarChargerTrackerModeMPPTracker            SolarChargerTrackerMode = 2
 )
 
-var solarChargerTrackerModeMap = map[SolarChargerTrackerMode]string{
-	SolarChargerTrackerModeOff:                   "Off",
-	SolarChargerTrackerModeVoltageCurrentLimited: "Voltage/current limited",
-	SolarChargerTrackerModeMPPTracker:            "MPP tracker",
-}
+type SolarChargerTrackerModeFactoryType struct{}
+
 var SolarChargerTrackerModeFactory SolarChargerTrackerModeFactoryType
 
-func (f SolarChargerTrackerModeFactoryType) New(v uint8) (SolarChargerTrackerMode, error) {
-	s := SolarChargerTrackerMode(v)
-	if _, ok := solarChargerTrackerModeMap[s]; !ok {
-		return SolarChargerTrackerModeOff, ErrInvalidEnumIdx
-	}
-	return s, nil
+func (SolarChargerTrackerModeFactoryType) New(v uint8) SolarChargerTrackerMode {
+	return SolarChargerTrackerMode(v)
 }
 
-func (f SolarChargerTrackerModeFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
+func (SolarChargerTrackerModeFactoryType) List() []SolarChargerTrackerMode {
+	return []SolarChargerTrackerMode{
+		SolarChargerTrackerModeOff,
+		SolarChargerTrackerModeVoltageCurrentLimited,
+		SolarChargerTrackerModeMPPTracker,
 	}
-	return f.New(u)
-}
-
-func (f SolarChargerTrackerModeFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(solarChargerTrackerModeMap))
-	for k, v := range solarChargerTrackerModeMap {
-		ret[int(k)] = v
-	}
-	return ret
 }
 
 func (s SolarChargerTrackerMode) Idx() int {
 	return int(s)
 }
 
+func (s SolarChargerTrackerMode) Valid() bool {
+	switch s {
+	case SolarChargerTrackerModeOff, SolarChargerTrackerModeVoltageCurrentLimited, SolarChargerTrackerModeMPPTracker:
+		return true
+	}
+	return false
+}
+
 func (s SolarChargerTrackerMode) String() string {
-	if v, ok := solarChargerTrackerModeMap[s]; ok {
-		return v
+	switch s {
+	case SolarChargerTrackerModeOff:
+		return "Off"
+	case SolarChargerTrackerModeVoltageCurrentLimited:
+		return "Voltage/current limited"
+	case SolarChargerTrackerModeMPPTracker:
+		return "MPP tracker"
 	}
 	return ""
 }

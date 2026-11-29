@@ -1,7 +1,6 @@
 package veconst
 
 type SolarChargerState uint8
-type SolarChargerStateFactoryType struct{}
 
 const (
 	SolarChargerStateNotCharging        SolarChargerState = 0
@@ -16,51 +15,70 @@ const (
 	SolarChargerStateUnavailable        SolarChargerState = 255
 )
 
-var solarChargerStateMap = map[SolarChargerState]string{
-	SolarChargerStateNotCharging:        "Not charging",
-	SolarChargerStateFault:              "Fault",
-	SolarChargerStateBulkCharging:       "Bulk Charging",
-	SolarChargerStateAbsorptionCharging: "Absorption Charging",
-	SolarChargerStateFloatCharging:      "Float Charging",
-	SolarChargerStateManualEqualise:     "Manual Equalise",
-	SolarChargerStateWakeUp:             "Wake-Up",
-	SolarChargerStateAutoEqualise:       "Auto Equalise",
-	SolarChargerStateExternalControl:    "External Control",
-	SolarChargerStateUnavailable:        "Unavailable",
-}
+type SolarChargerStateFactoryType struct{}
+
 var SolarChargerStateFactory SolarChargerStateFactoryType
 
-func (f SolarChargerStateFactoryType) New(v uint8) (SolarChargerState, error) {
-	s := SolarChargerState(v)
-	if _, ok := solarChargerStateMap[s]; !ok {
-		return SolarChargerStateUnavailable, ErrInvalidEnumIdx
-	}
-	return s, nil
-}
+func (SolarChargerStateFactoryType) New(v uint8) SolarChargerState { return SolarChargerState(v) }
 
-func (f SolarChargerStateFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
+func (SolarChargerStateFactoryType) List() []SolarChargerState {
+	return []SolarChargerState{
+		SolarChargerStateNotCharging,
+		SolarChargerStateFault,
+		SolarChargerStateBulkCharging,
+		SolarChargerStateAbsorptionCharging,
+		SolarChargerStateFloatCharging,
+		SolarChargerStateManualEqualise,
+		SolarChargerStateWakeUp,
+		SolarChargerStateAutoEqualise,
+		SolarChargerStateExternalControl,
+		SolarChargerStateUnavailable,
 	}
-	return f.New(u)
-}
-
-func (f SolarChargerStateFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(solarChargerStateMap))
-	for k, v := range solarChargerStateMap {
-		ret[int(k)] = v
-	}
-	return ret
 }
 
 func (s SolarChargerState) Idx() int {
 	return int(s)
 }
 
+func (s SolarChargerState) Valid() bool {
+	switch s {
+	case SolarChargerStateNotCharging,
+		SolarChargerStateFault,
+		SolarChargerStateBulkCharging,
+		SolarChargerStateAbsorptionCharging,
+		SolarChargerStateFloatCharging,
+		SolarChargerStateManualEqualise,
+		SolarChargerStateWakeUp,
+		SolarChargerStateAutoEqualise,
+		SolarChargerStateExternalControl,
+		SolarChargerStateUnavailable:
+		return true
+	}
+	return false
+}
+
 func (s SolarChargerState) String() string {
-	if v, ok := solarChargerStateMap[s]; ok {
-		return v
+	switch s {
+	case SolarChargerStateNotCharging:
+		return "Not charging"
+	case SolarChargerStateFault:
+		return "Fault"
+	case SolarChargerStateBulkCharging:
+		return "Bulk Charging"
+	case SolarChargerStateAbsorptionCharging:
+		return "Absorption Charging"
+	case SolarChargerStateFloatCharging:
+		return "Float Charging"
+	case SolarChargerStateManualEqualise:
+		return "Manual Equalise"
+	case SolarChargerStateWakeUp:
+		return "Wake-Up"
+	case SolarChargerStateAutoEqualise:
+		return "Auto Equalise"
+	case SolarChargerStateExternalControl:
+		return "External Control"
+	case SolarChargerStateUnavailable:
+		return "Unavailable"
 	}
 	return ""
 }

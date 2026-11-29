@@ -1,7 +1,6 @@
 package veconst
 
 type DcEnergyMeterAuxMode uint8
-type DcEnergyMeterAuxModeFactoryType struct{}
 
 const (
 	DcEnergyMeterAuxModeAuxVoltage  DcEnergyMeterAuxMode = 0
@@ -9,44 +8,38 @@ const (
 	DcEnergyMeterAuxModeDisabled    DcEnergyMeterAuxMode = 3
 )
 
-var dcEnergyMeterAuxModeMap = map[DcEnergyMeterAuxMode]string{
-	DcEnergyMeterAuxModeAuxVoltage:  "Aux voltage",
-	DcEnergyMeterAuxModeTemperature: "Temperature",
-	DcEnergyMeterAuxModeDisabled:    "Disabled",
-}
+type DcEnergyMeterAuxModeFactoryType struct{}
+
 var DcEnergyMeterAuxModeFactory DcEnergyMeterAuxModeFactoryType
 
-func (f DcEnergyMeterAuxModeFactoryType) New(v uint8) (DcEnergyMeterAuxMode, error) {
-	s := DcEnergyMeterAuxMode(v)
-	if _, ok := dcEnergyMeterAuxModeMap[s]; !ok {
-		return DcEnergyMeterAuxModeDisabled, ErrInvalidEnumIdx
-	}
-	return s, nil
+func (DcEnergyMeterAuxModeFactoryType) New(v uint8) DcEnergyMeterAuxMode {
+	return DcEnergyMeterAuxMode(v)
 }
 
-func (f DcEnergyMeterAuxModeFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
-	}
-	return f.New(u)
-}
-
-func (f DcEnergyMeterAuxModeFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(dcEnergyMeterAuxModeMap))
-	for k, v := range dcEnergyMeterAuxModeMap {
-		ret[int(k)] = v
-	}
-	return ret
+func (DcEnergyMeterAuxModeFactoryType) List() []DcEnergyMeterAuxMode {
+	return []DcEnergyMeterAuxMode{DcEnergyMeterAuxModeAuxVoltage, DcEnergyMeterAuxModeTemperature, DcEnergyMeterAuxModeDisabled}
 }
 
 func (s DcEnergyMeterAuxMode) Idx() int {
 	return int(s)
 }
 
+func (s DcEnergyMeterAuxMode) Valid() bool {
+	switch s {
+	case DcEnergyMeterAuxModeAuxVoltage, DcEnergyMeterAuxModeTemperature, DcEnergyMeterAuxModeDisabled:
+		return true
+	}
+	return false
+}
+
 func (s DcEnergyMeterAuxMode) String() string {
-	if v, ok := dcEnergyMeterAuxModeMap[s]; ok {
-		return v
+	switch s {
+	case DcEnergyMeterAuxModeAuxVoltage:
+		return "Aux voltage"
+	case DcEnergyMeterAuxModeTemperature:
+		return "Temperature"
+	case DcEnergyMeterAuxModeDisabled:
+		return "Disabled"
 	}
 	return ""
 }

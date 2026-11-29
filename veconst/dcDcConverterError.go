@@ -1,7 +1,6 @@
 package veconst
 
 type DcDcConverterError uint8
-type DcDcConverterErrorFactoryType struct{}
 
 const (
 	DcDcConverterErrorNoError                           DcDcConverterError = 0
@@ -26,61 +25,110 @@ const (
 	DcDcConverterErrorUnknown                           DcDcConverterError = 255
 )
 
-var dcDcConverterErrorMap = map[DcDcConverterError]string{
-	DcDcConverterErrorNoError:                           "No error",
-	DcDcConverterErrorBatteryVoltageTooHigh:             "Battery voltage too high",
-	DcDcConverterErrorChargerInternalTemperatureTooHigh: "Charger internal temperature too high",
-	DcDcConverterErrorChargerExcessiveOutputCurrent:     "Charger excessive output current",
-	DcDcConverterErrorChargerCurrentPolarityReversed:    "Charger current polarity reversed",
-	DcDcConverterErrorChargerBulkTimeExpired:            "Charger bulk time expired (when 10 hour bulk time protection active)",
-	DcDcConverterErrorChargerCurrentSensorIssue:         "Charger current sensor issue (bias not within expected limits during off state)",
-	DcDcConverterErrorChargerTerminalsOverheated:        "Charger terminals overheated",
-	DcDcConverterErrorConverterIssue:                    "Converter issue (dual converter models, one of the converters is not working)",
-	DcDcConverterErrorInputVoltageTooHigh:               "Input voltage too high",
-	DcDcConverterErrorInputExcessiveCurrent:             "Input excessive current",
-	DcDcConverterErrorInputShutdownBatteryVoltage:       "Input shutdown (due to excessive battery voltage)",
-	DcDcConverterErrorInputShutdownCurrentFlowing:       "Input shutdown (current flowing while the converter is switched off)",
-	DcDcConverterErrorIncompatibleDeviceInTheNetwork:    "Incompatible device in the network (for synchronized charging)",
-	DcDcConverterErrorBmsConnectionLost:                 "BMS connection lost",
-	DcDcConverterErrorNetworkMisconfigured:              "Network misconfigured (e.g. combining ESS with ve.smart networking)",
-	DcDcConverterErrorCalibrationDataLost:               "Calibration data lost",
-	DcDcConverterErrorIncompatibleFirmware:              "Incompatible firmware (i.e. not for this model)",
-	DcDcConverterErrorSettingsDataInvalid:               "Settings data invalid / corrupted (use restore to defaults and set to recover)",
-	DcDcConverterErrorUnknown:                           "Unknown error",
-}
+type DcDcConverterErrorFactoryType struct{}
+
 var DcDcConverterErrorFactory DcDcConverterErrorFactoryType
 
-func (f DcDcConverterErrorFactoryType) New(v uint8) (DcDcConverterError, error) {
-	s := DcDcConverterError(v)
-	if _, ok := dcDcConverterErrorMap[s]; !ok {
-		return DcDcConverterErrorUnknown, ErrInvalidEnumIdx
-	}
-	return s, nil
-}
+func (DcDcConverterErrorFactoryType) New(v uint8) DcDcConverterError { return DcDcConverterError(v) }
 
-func (f DcDcConverterErrorFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
+func (DcDcConverterErrorFactoryType) List() []DcDcConverterError {
+	return []DcDcConverterError{
+		DcDcConverterErrorNoError,
+		DcDcConverterErrorBatteryVoltageTooHigh,
+		DcDcConverterErrorChargerInternalTemperatureTooHigh,
+		DcDcConverterErrorChargerExcessiveOutputCurrent,
+		DcDcConverterErrorChargerCurrentPolarityReversed,
+		DcDcConverterErrorChargerBulkTimeExpired,
+		DcDcConverterErrorChargerCurrentSensorIssue,
+		DcDcConverterErrorChargerTerminalsOverheated,
+		DcDcConverterErrorConverterIssue,
+		DcDcConverterErrorInputVoltageTooHigh,
+		DcDcConverterErrorInputExcessiveCurrent,
+		DcDcConverterErrorInputShutdownBatteryVoltage,
+		DcDcConverterErrorInputShutdownCurrentFlowing,
+		DcDcConverterErrorIncompatibleDeviceInTheNetwork,
+		DcDcConverterErrorBmsConnectionLost,
+		DcDcConverterErrorNetworkMisconfigured,
+		DcDcConverterErrorCalibrationDataLost,
+		DcDcConverterErrorIncompatibleFirmware,
+		DcDcConverterErrorSettingsDataInvalid,
+		DcDcConverterErrorUnknown,
 	}
-	return f.New(u)
-}
-
-func (f DcDcConverterErrorFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(dcDcConverterErrorMap))
-	for k, v := range dcDcConverterErrorMap {
-		ret[int(k)] = v
-	}
-	return ret
 }
 
 func (s DcDcConverterError) Idx() int {
 	return int(s)
 }
 
+func (s DcDcConverterError) Valid() bool {
+	switch s {
+	case DcDcConverterErrorNoError,
+		DcDcConverterErrorBatteryVoltageTooHigh,
+		DcDcConverterErrorChargerInternalTemperatureTooHigh,
+		DcDcConverterErrorChargerExcessiveOutputCurrent,
+		DcDcConverterErrorChargerCurrentPolarityReversed,
+		DcDcConverterErrorChargerBulkTimeExpired,
+		DcDcConverterErrorChargerCurrentSensorIssue,
+		DcDcConverterErrorChargerTerminalsOverheated,
+		DcDcConverterErrorConverterIssue,
+		DcDcConverterErrorInputVoltageTooHigh,
+		DcDcConverterErrorInputExcessiveCurrent,
+		DcDcConverterErrorInputShutdownBatteryVoltage,
+		DcDcConverterErrorInputShutdownCurrentFlowing,
+		DcDcConverterErrorIncompatibleDeviceInTheNetwork,
+		DcDcConverterErrorBmsConnectionLost,
+		DcDcConverterErrorNetworkMisconfigured,
+		DcDcConverterErrorCalibrationDataLost,
+		DcDcConverterErrorIncompatibleFirmware,
+		DcDcConverterErrorSettingsDataInvalid,
+		DcDcConverterErrorUnknown:
+		return true
+	}
+	return false
+}
+
 func (s DcDcConverterError) String() string {
-	if v, ok := dcDcConverterErrorMap[s]; ok {
-		return v
+	switch s {
+	case DcDcConverterErrorNoError:
+		return "No error"
+	case DcDcConverterErrorBatteryVoltageTooHigh:
+		return "Battery voltage too high"
+	case DcDcConverterErrorChargerInternalTemperatureTooHigh:
+		return "Charger internal temperature too high"
+	case DcDcConverterErrorChargerExcessiveOutputCurrent:
+		return "Charger excessive output current"
+	case DcDcConverterErrorChargerCurrentPolarityReversed:
+		return "Charger current polarity reversed"
+	case DcDcConverterErrorChargerBulkTimeExpired:
+		return "Charger bulk time expired (when 10 hour bulk time protection active)"
+	case DcDcConverterErrorChargerCurrentSensorIssue:
+		return "Charger current sensor issue (bias not within expected limits during off state)"
+	case DcDcConverterErrorChargerTerminalsOverheated:
+		return "Charger terminals overheated"
+	case DcDcConverterErrorConverterIssue:
+		return "Converter issue (dual converter models, one of the converters is not working)"
+	case DcDcConverterErrorInputVoltageTooHigh:
+		return "Input voltage too high"
+	case DcDcConverterErrorInputExcessiveCurrent:
+		return "Input excessive current"
+	case DcDcConverterErrorInputShutdownBatteryVoltage:
+		return "Input shutdown (due to excessive battery voltage)"
+	case DcDcConverterErrorInputShutdownCurrentFlowing:
+		return "Input shutdown (current flowing while the converter is switched off)"
+	case DcDcConverterErrorIncompatibleDeviceInTheNetwork:
+		return "Incompatible device in the network (for synchronized charging)"
+	case DcDcConverterErrorBmsConnectionLost:
+		return "BMS connection lost"
+	case DcDcConverterErrorNetworkMisconfigured:
+		return "Network misconfigured (e.g. combining ESS with ve.smart networking)"
+	case DcDcConverterErrorCalibrationDataLost:
+		return "Calibration data lost"
+	case DcDcConverterErrorIncompatibleFirmware:
+		return "Incompatible firmware (i.e. not for this model)"
+	case DcDcConverterErrorSettingsDataInvalid:
+		return "Settings data invalid / corrupted (use restore to defaults and set to recover)"
+	case DcDcConverterErrorUnknown:
+		return "Unknown error"
 	}
 	return ""
 }

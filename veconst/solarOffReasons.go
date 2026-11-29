@@ -2,7 +2,6 @@ package veconst
 
 type SolarOffReason uint8
 type SolarOffReasons uint32
-type SolarOffReasonsFactoryType struct{}
 
 const (
 	SolarOffReasonNoInputPower        SolarOffReason = 0
@@ -15,45 +14,40 @@ const (
 	SolarOffReasonLowTemp             SolarOffReason = 9
 )
 
-var solarOffReasonMap = map[SolarOffReason]string{
-	SolarOffReasonNoInputPower:        "No input power",
-	SolarOffReasonPhysicalPowerSwitch: "Physical power switch",
-	SolarOffReasonSoftPowerSwitch:     "Soft power switch",
-	SolarOffReasonRemoteInput:         "Remote input",
-	SolarOffReasonInternal:            "Internal reason",
-	SolarOffReasonPayGo:               "Pay-as-you-go out of credit",
-	SolarOffReasonBmsShutdown:         "BMS shutdown",
-	SolarOffReasonLowTemp:             "Battery temperature too low",
-}
+type SolarOffReasonsFactoryType struct{}
+
 var SolarOffReasonsFactory SolarOffReasonsFactoryType
 
-func (f SolarOffReasonsFactoryType) New(v uint32) (SolarOffReasons, error) {
-	return SolarOffReasons(v), nil
+func (SolarOffReasonsFactoryType) New(v uint32) SolarOffReasons {
+	return SolarOffReasons(v)
 }
 
-func (f SolarOffReasonsFactoryType) NewFieldList(v uint) (FieldList, error) {
-	return f.New(uint32(v))
-}
-
-func (f SolarOffReasonsFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(solarOffReasonMap))
-	for k, v := range solarOffReasonMap {
-		ret[int(k)] = v
+func (SolarOffReasonsFactoryType) List() []SolarOffReason {
+	return []SolarOffReason{
+		SolarOffReasonNoInputPower,
+		SolarOffReasonPhysicalPowerSwitch,
+		SolarOffReasonSoftPowerSwitch,
+		SolarOffReasonRemoteInput,
+		SolarOffReasonInternal,
+		SolarOffReasonPayGo,
+		SolarOffReasonBmsShutdown,
+		SolarOffReasonLowTemp,
 	}
-	return ret
 }
 
 func (l SolarOffReasons) Decode() map[SolarOffReason]bool {
-	ret := make(map[SolarOffReason]bool, len(solarOffReasonMap))
-	for i := range solarOffReasonMap {
-		ret[i] = l&(1<<i) != 0
+	ret := make(map[SolarOffReason]bool)
+	for i := SolarOffReason(0); i < 32; i++ {
+		if i.Valid() {
+			ret[i] = l&(1<<i) != 0
+		}
 	}
 	return ret
 }
 
-func (l SolarOffReasons) Fields() map[Field]bool {
+func (l SolarOffReasons) Fields() map[Enum]bool {
 	m := l.Decode()
-	ret := make(map[Field]bool, len(m))
+	ret := make(map[Enum]bool, len(m))
 	for i, v := range m {
 		ret[i] = v
 	}
@@ -64,9 +58,35 @@ func (s SolarOffReason) Idx() int {
 	return int(s)
 }
 
+func (s SolarOffReason) Valid() bool {
+	switch s {
+	case SolarOffReasonNoInputPower, SolarOffReasonPhysicalPowerSwitch,
+		SolarOffReasonSoftPowerSwitch, SolarOffReasonRemoteInput,
+		SolarOffReasonInternal, SolarOffReasonPayGo,
+		SolarOffReasonBmsShutdown, SolarOffReasonLowTemp:
+		return true
+	}
+	return false
+}
+
 func (s SolarOffReason) String() string {
-	if v, ok := solarOffReasonMap[s]; ok {
-		return v
+	switch s {
+	case SolarOffReasonNoInputPower:
+		return "No input power"
+	case SolarOffReasonPhysicalPowerSwitch:
+		return "Physical power switch"
+	case SolarOffReasonSoftPowerSwitch:
+		return "Soft power switch"
+	case SolarOffReasonRemoteInput:
+		return "Remote input"
+	case SolarOffReasonInternal:
+		return "Internal reason"
+	case SolarOffReasonPayGo:
+		return "Pay-as-you-go out of credit"
+	case SolarOffReasonBmsShutdown:
+		return "BMS shutdown"
+	case SolarOffReasonLowTemp:
+		return "Battery temperature too low"
 	}
 	return ""
 }

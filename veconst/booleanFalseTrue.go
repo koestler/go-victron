@@ -1,50 +1,40 @@
 package veconst
 
 type BooleanFalseTrue uint8
-type BooleanFalseTrueFactoryType struct{}
 
 const (
 	BooleanFalse BooleanFalseTrue = 0
 	BooleanTrue  BooleanFalseTrue = 1
 )
 
-var booleanFalseTrueMap = map[BooleanFalseTrue]string{
-	BooleanFalse: "False",
-	BooleanTrue:  "True",
-}
+type BooleanFalseTrueFactoryType struct{}
+
 var BooleanFalseTrueFactory BooleanFalseTrueFactoryType
 
-func (f BooleanFalseTrueFactoryType) New(v uint8) (BooleanFalseTrue, error) {
-	s := BooleanFalseTrue(v)
-	if _, ok := booleanFalseTrueMap[s]; !ok {
-		return BooleanFalse, ErrInvalidEnumIdx
-	}
-	return s, nil
-}
+func (BooleanFalseTrueFactoryType) New(v uint8) BooleanFalseTrue { return BooleanFalseTrue(v) }
 
-func (f BooleanFalseTrueFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
-	}
-	return f.New(u)
-}
-
-func (f BooleanFalseTrueFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(booleanFalseTrueMap))
-	for k, v := range booleanFalseTrueMap {
-		ret[int(k)] = v
-	}
-	return ret
+func (BooleanFalseTrueFactoryType) List() []BooleanFalseTrue {
+	return []BooleanFalseTrue{BooleanFalse, BooleanTrue}
 }
 
 func (s BooleanFalseTrue) Idx() int {
 	return int(s)
 }
 
+func (s BooleanFalseTrue) Valid() bool {
+	switch s {
+	case BooleanFalse, BooleanTrue:
+		return true
+	}
+	return false
+}
+
 func (s BooleanFalseTrue) String() string {
-	if v, ok := booleanFalseTrueMap[s]; ok {
-		return v
+	switch s {
+	case BooleanFalse:
+		return "False"
+	case BooleanTrue:
+		return "True"
 	}
 	return ""
 }

@@ -1,40 +1,29 @@
 // Package veconst contains various enum values used by the VE.Direct, the VE.Bus and the BLE protocols.
 package veconst
 
-import (
-	"errors"
-	"math"
-)
-
 type Enum interface {
 	Idx() int
 	String() string
+	// Valid returns true when the value is a known enum value.
+	Valid() bool
 }
 
-type EnumFactory interface {
-	NewEnum(v int) (Enum, error)
-	IntToStringMap() map[int]string
+type EnumSet interface {
+	Fields() map[Enum]bool
 }
 
-var ErrInvalidEnumIdx = errors.New("enum value does not exist")
-
-type Field interface {
-	Idx() int
-	String() string
+// Factory is implemented by the XxxFactoryType of every enum.
+type Factory[T Enum] interface {
+	// List returns all known values.
+	List() []T
 }
 
-type FieldList interface {
-	Fields() map[Field]bool
-}
-
-type FieldListFactory interface {
-	NewFieldList(v uint) (FieldList, error)
-	IntToStringMap() map[int]string
-}
-
-func enumIdxToUint8(v int) (uint8, error) {
-	if v < 0 || v > math.MaxUint8 {
-		return 0, ErrInvalidEnumIdx
+// IntToStringMap maps the idx of all known values of the factory to their string representation.
+func IntToStringMap[T Enum](f Factory[T]) map[int]string {
+	list := f.List()
+	ret := make(map[int]string, len(list))
+	for _, v := range list {
+		ret[v.Idx()] = v.String()
 	}
-	return uint8(v), nil
+	return ret
 }

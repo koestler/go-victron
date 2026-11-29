@@ -1,7 +1,6 @@
 package veconst
 
 type SolarChargerBatteryVoltage uint8
-type SolarChargerBatteryVoltageFactoryType struct{}
 
 const (
 	SolarChargerBatteryVoltageAutoDetect SolarChargerBatteryVoltage = 0
@@ -11,46 +10,52 @@ const (
 	SolarChargerBatteryVoltage48V        SolarChargerBatteryVoltage = 48
 )
 
-var solarChargerBatteryVoltageMap = map[SolarChargerBatteryVoltage]string{
-	SolarChargerBatteryVoltageAutoDetect: "Auto detection at startup",
-	SolarChargerBatteryVoltage12V:        "12V battery",
-	SolarChargerBatteryVoltage24V:        "24V battery",
-	SolarChargerBatteryVoltage36V:        "36V battery",
-	SolarChargerBatteryVoltage48V:        "48V battery",
-}
+type SolarChargerBatteryVoltageFactoryType struct{}
+
 var SolarChargerBatteryVoltageFactory SolarChargerBatteryVoltageFactoryType
 
-func (f SolarChargerBatteryVoltageFactoryType) New(v uint8) (SolarChargerBatteryVoltage, error) {
-	s := SolarChargerBatteryVoltage(v)
-	if _, ok := solarChargerBatteryVoltageMap[s]; !ok {
-		return SolarChargerBatteryVoltageAutoDetect, ErrInvalidEnumIdx
-	}
-	return s, nil
+func (SolarChargerBatteryVoltageFactoryType) New(v uint8) SolarChargerBatteryVoltage {
+	return SolarChargerBatteryVoltage(v)
 }
 
-func (f SolarChargerBatteryVoltageFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
+func (SolarChargerBatteryVoltageFactoryType) List() []SolarChargerBatteryVoltage {
+	return []SolarChargerBatteryVoltage{
+		SolarChargerBatteryVoltageAutoDetect,
+		SolarChargerBatteryVoltage12V,
+		SolarChargerBatteryVoltage24V,
+		SolarChargerBatteryVoltage36V,
+		SolarChargerBatteryVoltage48V,
 	}
-	return f.New(u)
-}
-
-func (f SolarChargerBatteryVoltageFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(solarChargerBatteryVoltageMap))
-	for k, v := range solarChargerBatteryVoltageMap {
-		ret[int(k)] = v
-	}
-	return ret
 }
 
 func (s SolarChargerBatteryVoltage) Idx() int {
 	return int(s)
 }
 
+func (s SolarChargerBatteryVoltage) Valid() bool {
+	switch s {
+	case SolarChargerBatteryVoltageAutoDetect,
+		SolarChargerBatteryVoltage12V,
+		SolarChargerBatteryVoltage24V,
+		SolarChargerBatteryVoltage36V,
+		SolarChargerBatteryVoltage48V:
+		return true
+	}
+	return false
+}
+
 func (s SolarChargerBatteryVoltage) String() string {
-	if v, ok := solarChargerBatteryVoltageMap[s]; ok {
-		return v
+	switch s {
+	case SolarChargerBatteryVoltageAutoDetect:
+		return "Auto detection at startup"
+	case SolarChargerBatteryVoltage12V:
+		return "12V battery"
+	case SolarChargerBatteryVoltage24V:
+		return "24V battery"
+	case SolarChargerBatteryVoltage36V:
+		return "36V battery"
+	case SolarChargerBatteryVoltage48V:
+		return "48V battery"
 	}
 	return ""
 }

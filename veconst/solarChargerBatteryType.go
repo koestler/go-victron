@@ -1,7 +1,6 @@
 package veconst
 
 type SolarChargerBatteryType uint8
-type SolarChargerBatteryTypeFactoryType struct{}
 
 const (
 	SolarChargerBatteryTypeGelLongLife           SolarChargerBatteryType = 1
@@ -15,50 +14,68 @@ const (
 	SolarChargerBatteryTypeUserDefined           SolarChargerBatteryType = 255
 )
 
-var solarChargerBatteryTypeMap = map[SolarChargerBatteryType]string{
-	SolarChargerBatteryTypeGelLongLife:           "Gel Victron Long Life (14.1V)",
-	SolarChargerBatteryTypeGelDeepDischargeMode1: "Gel Victron Deep discharge (14.3V)",
-	SolarChargerBatteryTypeGelDeepDischargeMode2: "Gel Victron Deep discharge (14.4V)",
-	SolarChargerBatteryTypeAGMDeepDischargeMode3: "AGM Victron Deep discharge (14.7V)",
-	SolarChargerBatteryTypeTubularMode1:          "Tubular plate cyclic mode 1 (14.9V)",
-	SolarChargerBatteryTypeTubularMode2:          "Tubular plate cyclic mode 2 (15.1V)",
-	SolarChargerBatteryTypeTubularMode3:          "Tubular plate cyclic mode 3 (15.3V)",
-	SolarChargerBatteryTypeLiFePO4:               "LiFePO4 (14.2V)",
-	SolarChargerBatteryTypeUserDefined:           "User defined",
-}
+type SolarChargerBatteryTypeFactoryType struct{}
+
 var SolarChargerBatteryTypeFactory SolarChargerBatteryTypeFactoryType
 
-func (f SolarChargerBatteryTypeFactoryType) New(v uint8) (SolarChargerBatteryType, error) {
-	s := SolarChargerBatteryType(v)
-	if _, ok := solarChargerBatteryTypeMap[s]; !ok {
-		return SolarChargerBatteryTypeUserDefined, ErrInvalidEnumIdx
-	}
-	return s, nil
+func (SolarChargerBatteryTypeFactoryType) New(v uint8) SolarChargerBatteryType {
+	return SolarChargerBatteryType(v)
 }
 
-func (f SolarChargerBatteryTypeFactoryType) NewEnum(v int) (Enum, error) {
-	u, err := enumIdxToUint8(v)
-	if err != nil {
-		return nil, err
+func (SolarChargerBatteryTypeFactoryType) List() []SolarChargerBatteryType {
+	return []SolarChargerBatteryType{
+		SolarChargerBatteryTypeGelLongLife,
+		SolarChargerBatteryTypeGelDeepDischargeMode1,
+		SolarChargerBatteryTypeGelDeepDischargeMode2,
+		SolarChargerBatteryTypeAGMDeepDischargeMode3,
+		SolarChargerBatteryTypeTubularMode1,
+		SolarChargerBatteryTypeTubularMode2,
+		SolarChargerBatteryTypeTubularMode3,
+		SolarChargerBatteryTypeLiFePO4,
+		SolarChargerBatteryTypeUserDefined,
 	}
-	return f.New(u)
-}
-
-func (f SolarChargerBatteryTypeFactoryType) IntToStringMap() map[int]string {
-	ret := make(map[int]string, len(solarChargerBatteryTypeMap))
-	for k, v := range solarChargerBatteryTypeMap {
-		ret[int(k)] = v
-	}
-	return ret
 }
 
 func (s SolarChargerBatteryType) Idx() int {
 	return int(s)
 }
 
+func (s SolarChargerBatteryType) Valid() bool {
+	switch s {
+	case SolarChargerBatteryTypeGelLongLife,
+		SolarChargerBatteryTypeGelDeepDischargeMode1,
+		SolarChargerBatteryTypeGelDeepDischargeMode2,
+		SolarChargerBatteryTypeAGMDeepDischargeMode3,
+		SolarChargerBatteryTypeTubularMode1,
+		SolarChargerBatteryTypeTubularMode2,
+		SolarChargerBatteryTypeTubularMode3,
+		SolarChargerBatteryTypeLiFePO4,
+		SolarChargerBatteryTypeUserDefined:
+		return true
+	}
+	return false
+}
+
 func (s SolarChargerBatteryType) String() string {
-	if v, ok := solarChargerBatteryTypeMap[s]; ok {
-		return v
+	switch s {
+	case SolarChargerBatteryTypeGelLongLife:
+		return "Gel Victron Long Life (14.1V)"
+	case SolarChargerBatteryTypeGelDeepDischargeMode1:
+		return "Gel Victron Deep discharge (14.3V)"
+	case SolarChargerBatteryTypeGelDeepDischargeMode2:
+		return "Gel Victron Deep discharge (14.4V)"
+	case SolarChargerBatteryTypeAGMDeepDischargeMode3:
+		return "AGM Victron Deep discharge (14.7V)"
+	case SolarChargerBatteryTypeTubularMode1:
+		return "Tubular plate cyclic mode 1 (14.9V)"
+	case SolarChargerBatteryTypeTubularMode2:
+		return "Tubular plate cyclic mode 2 (15.1V)"
+	case SolarChargerBatteryTypeTubularMode3:
+		return "Tubular plate cyclic mode 3 (15.3V)"
+	case SolarChargerBatteryTypeLiFePO4:
+		return "LiFePO4 (14.2V)"
+	case SolarChargerBatteryTypeUserDefined:
+		return "User defined"
 	}
 	return ""
 }
