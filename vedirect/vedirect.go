@@ -14,6 +14,8 @@ import (
 	"time"
 )
 
+const BaudRate = 19200
+
 // IOPort is the interface for the underlying serial port.
 // Every operation must return in finite time, even if the device is unresponsive
 // or disconnected. The implementation is responsible for enforcing timeouts on
