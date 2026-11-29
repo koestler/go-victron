@@ -19,6 +19,10 @@ func (BooleanInactiveActiveFactoryType) NewEnum(v int) Enum {
 	return BooleanInactiveActive(v)
 }
 
+func (f BooleanInactiveActiveFactoryType) IntToStringMap() map[int]string {
+	return intToStringMap(f)
+}
+
 func (BooleanInactiveActiveFactoryType) List() []BooleanInactiveActive {
 	return []BooleanInactiveActive{BooleanInactive, BooleanActive}
 }

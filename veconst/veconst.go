@@ -14,18 +14,20 @@ type EnumSet interface {
 
 type EnumFactory interface {
 	NewEnum(v int) Enum
+	IntToStringMap() map[int]string
 }
 
 type EnumSetFactory interface {
 	NewFieldList(v uint) EnumSet
+	IntToStringMap() map[int]string
 }
 
-type Factory[T Enum] interface {
+type factory[T Enum] interface {
 	List() []T
 }
 
 // IntToStringMap maps the idx of all known values of the factory to their string representation.
-func IntToStringMap[T Enum](f Factory[T]) map[int]string {
+func intToStringMap[T Enum](f factory[T]) map[int]string {
 	list := f.List()
 	ret := make(map[int]string, len(list))
 	for _, v := range list {

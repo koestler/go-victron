@@ -25,6 +25,8 @@ func (SolarChargerStateFactoryType) NewEnum(v int) Enum {
 	return SolarChargerState(v)
 }
 
+func (f SolarChargerStateFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (SolarChargerStateFactoryType) List() []SolarChargerState {
 	return []SolarChargerState{
 		SolarChargerStateNotCharging,

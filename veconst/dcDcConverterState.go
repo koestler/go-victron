@@ -25,6 +25,8 @@ func (DcDcConverterStateFactoryType) NewEnum(v int) Enum {
 	return DcDcConverterState(v)
 }
 
+func (f DcDcConverterStateFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (DcDcConverterStateFactoryType) List() []DcDcConverterState {
 	return []DcDcConverterState{
 		DcDcConverterStateNotCharging,

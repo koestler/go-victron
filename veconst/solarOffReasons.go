@@ -26,6 +26,8 @@ func (SolarOffReasonsFactoryType) NewFieldList(v uint) EnumSet {
 	return SolarOffReasons(v)
 }
 
+func (f SolarOffReasonsFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (SolarOffReasonsFactoryType) List() []SolarOffReason {
 	return []SolarOffReason{
 		SolarOffReasonNoInputPower,

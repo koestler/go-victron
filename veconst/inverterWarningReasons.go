@@ -26,6 +26,10 @@ func (InverterWarningReasonsFactoryType) NewFieldList(v uint) EnumSet {
 	return InverterWarningReasons(v)
 }
 
+func (f InverterWarningReasonsFactoryType) IntToStringMap() map[int]string {
+	return intToStringMap(f)
+}
+
 func (InverterWarningReasonsFactoryType) List() []InverterWarningReason {
 	return []InverterWarningReason{
 		InverterWarningReasonLowBatVoltage,

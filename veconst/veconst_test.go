@@ -56,29 +56,4 @@ var (
 	_ EnumSetFactory = InverterOffReasonsFactoryType{}
 	_ EnumSetFactory = InverterWarningReasonsFactoryType{}
 	_ EnumSetFactory = SolarOffReasonsFactoryType{}
-
-	_ Factory[BleRecordType]              = BleRecordTypeFactoryType{}
-	_ Factory[BmvAuxMode]                 = BmvAuxModeFactoryType{}
-	_ Factory[BooleanDisabledEnabled]     = BooleanDisabledEnabledFactoryType{}
-	_ Factory[BooleanFalseTrue]           = BooleanFalseTrueFactoryType{}
-	_ Factory[BooleanInactiveActive]      = BooleanInactiveActiveFactoryType{}
-	_ Factory[BooleanNoYes]               = BooleanNoYesFactoryType{}
-	_ Factory[BooleanOffOn]               = BooleanOffOnFactoryType{}
-	_ Factory[DcDcConverterError]         = DcDcConverterErrorFactoryType{}
-	_ Factory[DcDcConverterState]         = DcDcConverterStateFactoryType{}
-	_ Factory[DcEnergyMeterAuxMode]       = DcEnergyMeterAuxModeFactoryType{}
-	_ Factory[InverterFrequency]          = InverterFrequencyFactoryType{}
-	_ Factory[InverterMode]               = InverterModeFactoryType{}
-	_ Factory[InverterOffReason]          = InverterOffReasonsFactoryType{}
-	_ Factory[InverterState]              = InverterStateFactoryType{}
-	_ Factory[InverterWarningReason]      = InverterWarningReasonsFactoryType{}
-	_ Factory[MultiRsActiveInput]         = MultiRsActiveInputFactoryType{}
-	_ Factory[SolarChargerBatteryType]    = SolarChargerBatteryTypeFactoryType{}
-	_ Factory[SolarChargerBatteryVoltage] = SolarChargerBatteryVoltageFactoryType{}
-	_ Factory[SolarChargerDeviceMode]     = SolarChargerDeviceModeFactoryType{}
-	_ Factory[SolarChargerError]          = SolarChargerErrorFactoryType{}
-	_ Factory[SolarChargerState]          = SolarChargerStateFactoryType{}
-	_ Factory[SolarChargerTrackerMode]    = SolarChargerTrackerModeFactoryType{}
-	_ Factory[SolarOffReason]             = SolarOffReasonsFactoryType{}
-	_ Factory[VeBusAlarm]                 = VeBusAlarmFactoryType{}
 )

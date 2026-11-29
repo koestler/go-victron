@@ -35,6 +35,8 @@ func (DcDcConverterErrorFactoryType) NewEnum(v int) Enum {
 	return DcDcConverterError(v)
 }
 
+func (f DcDcConverterErrorFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (DcDcConverterErrorFactoryType) List() []DcDcConverterError {
 	return []DcDcConverterError{
 		DcDcConverterErrorNoError,

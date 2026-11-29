@@ -19,6 +19,10 @@ func (BooleanDisabledEnabledFactoryType) NewEnum(v int) Enum {
 	return BooleanDisabledEnabled(v)
 }
 
+func (f BooleanDisabledEnabledFactoryType) IntToStringMap() map[int]string {
+	return intToStringMap(f)
+}
+
 func (BooleanDisabledEnabledFactoryType) List() []BooleanDisabledEnabled {
 	return []BooleanDisabledEnabled{BooleanDisabled, BooleanEnabled}
 }

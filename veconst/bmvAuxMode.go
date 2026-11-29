@@ -19,6 +19,8 @@ func (BmvAuxModeFactoryType) NewEnum(v int) Enum {
 	return BmvAuxMode(v)
 }
 
+func (f BmvAuxModeFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (BmvAuxModeFactoryType) List() []BmvAuxMode {
 	return []BmvAuxMode{BmvAuxModeStarterVoltage, BmvAuxModeMidpointVoltage, BmvAuxModeTemperature, BmvAuxModeDisabled}
 }

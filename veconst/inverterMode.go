@@ -20,6 +20,8 @@ func (InverterModeFactoryType) NewEnum(v int) Enum {
 	return InverterMode(v)
 }
 
+func (f InverterModeFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (InverterModeFactoryType) List() []InverterMode {
 	return []InverterMode{InverterModeInverterOn, InverterModeDeviceOn, InverterModeDeviceOff, InverterModeEcoMode, InverterModeHibernate}
 }

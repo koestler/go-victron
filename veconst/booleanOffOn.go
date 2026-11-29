@@ -17,6 +17,8 @@ func (BooleanOffOnFactoryType) NewEnum(v int) Enum {
 	return BooleanOffOn(v)
 }
 
+func (f BooleanOffOnFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (BooleanOffOnFactoryType) List() []BooleanOffOn {
 	return []BooleanOffOn{BooleanOff, BooleanOn}
 }

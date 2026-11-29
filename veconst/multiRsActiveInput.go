@@ -19,6 +19,8 @@ func (MultiRsActiveInputFactoryType) NewEnum(v int) Enum {
 	return MultiRsActiveInput(v)
 }
 
+func (f MultiRsActiveInputFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (MultiRsActiveInputFactoryType) List() []MultiRsActiveInput {
 	return []MultiRsActiveInput{
 		MultiRsActiveInputAC1,

@@ -34,6 +34,8 @@ func (InverterStateFactoryType) NewEnum(v int) Enum {
 	return InverterState(v)
 }
 
+func (f InverterStateFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (InverterStateFactoryType) List() []InverterState {
 	return []InverterState{
 		InverterStateOff,

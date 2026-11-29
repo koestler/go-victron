@@ -19,6 +19,8 @@ func (VeBusAlarmFactoryType) NewEnum(v int) Enum {
 	return VeBusAlarm(v)
 }
 
+func (f VeBusAlarmFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (VeBusAlarmFactoryType) List() []VeBusAlarm {
 	return []VeBusAlarm{
 		VeBusAlarmNoAlarm,

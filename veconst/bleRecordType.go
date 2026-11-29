@@ -29,6 +29,8 @@ func (BleRecordTypeFactoryType) NewEnum(v int) Enum {
 	return BleRecordType(v)
 }
 
+func (f BleRecordTypeFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (BleRecordTypeFactoryType) List() []BleRecordType {
 	return []BleRecordType{
 		BleTestRecord, BleSolarCharger, BleBatteryMonitor, BleInverter,

@@ -17,6 +17,8 @@ func (BooleanFalseTrueFactoryType) NewEnum(v int) Enum {
 	return BooleanFalseTrue(v)
 }
 
+func (f BooleanFalseTrueFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (BooleanFalseTrueFactoryType) List() []BooleanFalseTrue {
 	return []BooleanFalseTrue{BooleanFalse, BooleanTrue}
 }

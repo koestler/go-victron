@@ -20,6 +20,10 @@ func (DcEnergyMeterAuxModeFactoryType) NewEnum(v int) Enum {
 	return DcEnergyMeterAuxMode(v)
 }
 
+func (f DcEnergyMeterAuxModeFactoryType) IntToStringMap() map[int]string {
+	return intToStringMap(f)
+}
+
 func (DcEnergyMeterAuxModeFactoryType) List() []DcEnergyMeterAuxMode {
 	return []DcEnergyMeterAuxMode{DcEnergyMeterAuxModeAuxVoltage, DcEnergyMeterAuxModeTemperature, DcEnergyMeterAuxModeDisabled}
 }

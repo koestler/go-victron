@@ -36,6 +36,8 @@ func (SolarChargerErrorFactoryType) NewEnum(v int) Enum {
 	return SolarChargerError(v)
 }
 
+func (f SolarChargerErrorFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (SolarChargerErrorFactoryType) List() []SolarChargerError {
 	return []SolarChargerError{
 		SolarChargerErrorNoError,

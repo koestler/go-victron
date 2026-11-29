@@ -17,6 +17,8 @@ func (InverterFrequencyFactoryType) NewEnum(v int) Enum {
 	return InverterFrequency(v)
 }
 
+func (f InverterFrequencyFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (InverterFrequencyFactoryType) List() []InverterFrequency {
 	return []InverterFrequency{InverterFrequency60Hz, InverterFrequency50Hz}
 }

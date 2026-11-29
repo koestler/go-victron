@@ -17,6 +17,8 @@ func (BooleanNoYesFactoryType) NewEnum(v int) Enum {
 	return BooleanNoYes(v)
 }
 
+func (f BooleanNoYesFactoryType) IntToStringMap() map[int]string { return intToStringMap(f) }
+
 func (BooleanNoYesFactoryType) List() []BooleanNoYes {
 	return []BooleanNoYes{BooleanNo, BooleanYes}
 }
