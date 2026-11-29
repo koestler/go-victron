@@ -42,13 +42,17 @@ func (SolarOffReasonsFactoryType) List() []SolarOffReason {
 }
 
 func (l SolarOffReasons) Decode() map[SolarOffReason]bool {
-	ret := make(map[SolarOffReason]bool)
-	for i := SolarOffReason(0); i < 32; i++ {
-		if i.Valid() {
-			ret[i] = l&(1<<i) != 0
-		}
+	list := SolarOffReasonsFactory.List()
+	ret := make(map[SolarOffReason]bool, len(list))
+	for _, i := range list {
+		ret[i] = l&(1<<i) != 0
 	}
 	return ret
+}
+
+// Valid returns true when only known bits are set.
+func (l SolarOffReasons) Valid() bool {
+	return uint32(l)&^knownBits(SolarOffReasonsFactory) == 0
 }
 
 func (l SolarOffReasons) Fields() map[Enum]bool {

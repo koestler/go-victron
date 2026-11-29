@@ -10,6 +10,7 @@ type Enum interface {
 
 type EnumSet interface {
 	Fields() map[Enum]bool
+	Valid() bool
 }
 
 type EnumFactory interface {
@@ -34,4 +35,13 @@ func intToStringMap[T Enum](f factory[T]) map[int]string {
 		ret[v.Idx()] = v.String()
 	}
 	return ret
+}
+
+// knownBits returns a bitmask with the bit set for the idx of every known value of the factory.
+func knownBits[T Enum](f factory[T]) uint32 {
+	var known uint32
+	for _, v := range f.List() {
+		known |= 1 << v.Idx()
+	}
+	return known
 }

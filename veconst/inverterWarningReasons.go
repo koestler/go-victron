@@ -44,13 +44,17 @@ func (InverterWarningReasonsFactoryType) List() []InverterWarningReason {
 }
 
 func (l InverterWarningReasons) Decode() map[InverterWarningReason]bool {
-	ret := make(map[InverterWarningReason]bool)
-	for i := InverterWarningReason(0); i < 16; i++ {
-		if i.Valid() {
-			ret[i] = l&(1<<i) != 0
-		}
+	list := InverterWarningReasonFactory.List()
+	ret := make(map[InverterWarningReason]bool, len(list))
+	for _, i := range list {
+		ret[i] = l&(1<<i) != 0
 	}
 	return ret
+}
+
+// Valid returns true when only known bits are set.
+func (l InverterWarningReasons) Valid() bool {
+	return uint32(l)&^knownBits(InverterWarningReasonFactory) == 0
 }
 
 func (l InverterWarningReasons) Fields() map[Enum]bool {

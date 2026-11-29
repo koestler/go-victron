@@ -36,13 +36,17 @@ func (InverterOffReasonsFactoryType) List() []InverterOffReason {
 }
 
 func (l InverterOffReasons) Decode() map[InverterOffReason]bool {
-	ret := make(map[InverterOffReason]bool)
-	for i := InverterOffReason(0); i < 32; i++ {
-		if i.Valid() {
-			ret[i] = l&(1<<i) != 0
-		}
+	list := InverterOffReasonsFactory.List()
+	ret := make(map[InverterOffReason]bool, len(list))
+	for _, i := range list {
+		ret[i] = l&(1<<i) != 0
 	}
 	return ret
+}
+
+// Valid returns true when only known bits are set.
+func (l InverterOffReasons) Valid() bool {
+	return uint32(l)&^knownBits(InverterOffReasonsFactory) == 0
 }
 
 func (l InverterOffReasons) Fields() map[Enum]bool {
