@@ -74,6 +74,7 @@ func (r LynxSmartBms) NumberRegisters() []NumberRegister {
 				description: "Time to go",
 			},
 			value: r.TTG,
+			unit:  "s",
 		},
 		{
 			Register: Register{
