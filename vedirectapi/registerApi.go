@@ -17,6 +17,9 @@ import (
 
 var ErrInvalidValue = errors.New("invalid register value")
 
+// ErrInvalidRegister is returned when a register descriptor is incomplete, e.g. a zero value.
+var ErrInvalidRegister = errors.New("invalid register descriptor")
+
 // RegisterApi is the main struct for the VE.Direct serial protocol api. It allows to communicate with the device
 // by reading the device ID, using it to get the list of available registers, and then allowing them to be read.
 type RegisterApi struct {
@@ -87,6 +90,10 @@ func (sa *RegisterApi) Close() error {
 // When the device reports the register as "not available" (all bits set for unsigned numbers, the maximum positive
 // value for signed numbers), NaN is returned.
 func (sa *RegisterApi) ReadNumberRegister(ctx context.Context, r veregister.NumberRegisterStruct) (value float64, err error) {
+	if r.Factor() == 0 {
+		return 0, fmt.Errorf("number register '%s' (0x%04X): %w: factor is zero", r.Name(), r.Address(), ErrInvalidRegister)
+	}
+
 	var na bool
 	if r.Signed() {
 		var intValue int64
