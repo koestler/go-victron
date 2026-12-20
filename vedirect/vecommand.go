@@ -13,6 +13,10 @@ import (
 // commandTimeout bounds the duration of a single command including waiting for its response.
 const commandTimeout = 250 * time.Millisecond
 
+// numTries is the number of tries of commands that deal with old data in the tx buffer of the VE.Direct device
+// and our rx buffer.
+const numTries = 8
+
 // VeCommandGet fetches the addressed register and returns its raw value or an error.
 // Each try is bounded by commandTimeout. Malformed replies and timeouts are retried; transport errors, device errors
 // and a done ctx end the call immediately. The error of the last try is wrapped when giving up.
@@ -24,10 +28,7 @@ func (vd *Vedirect) VeCommandGet(ctx context.Context, address uint16) (value []b
 		}()
 	}
 
-	// fetch response using multiple tries to
-	// deal with old data in the tx buffer of the VE.Direct device and our rx buffer
-	const numTries = 8
-	for try := 0; try < numTries; try++ {
+	for try := range numTries {
 		if err = context.Cause(ctx); err != nil {
 			return
 		}

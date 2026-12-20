@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.0
+- also retry GetDeviceId (same as VeCommandGet)
+
 ## 0.6.0
 - **BREAKING**: `vedirect` commands (`VeCommand`, `VeCommandGet`, `Ping`, `GetDeviceId`, `Get{Uint,Int}[NA]`, `GetString`)
   and `vedirectapi` (`NewRegisterApi`, `Read*Register`) now take a `context.Context`.

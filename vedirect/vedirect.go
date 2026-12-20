@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"time"
@@ -100,12 +101,32 @@ func (vd *Vedirect) GetDeviceId(ctx context.Context) (deviceId uint16, err error
 		}()
 	}
 
-	rawValue, err := vd.VeCommand(ctx, VeCommandDeviceId, 0)
-	if err != nil {
+	for try := range numTries {
+		if err = context.Cause(ctx); err != nil {
+			return
+		}
+
+		var rawValue []byte
+		rawValue, err = vd.VeCommand(ctx, VeCommandDeviceId, 0)
+		if err == nil && len(rawValue) < 2 {
+			err = fmt.Errorf("%w: device id response too short, len(rawValue)=%d", ErrProtocol, len(rawValue))
+		}
+		if err != nil {
+			// only protocol noise and lost replies are worth a retry; transport errors and a done ctx are terminal
+			if !errors.Is(err, ErrProtocol) && !errors.Is(err, ErrCommandTimeout) {
+				return
+			}
+			if try > 0 {
+				vd.debugPrintf("retry try=%d err=%v", try, err)
+			}
+			continue
+		}
+
+		deviceId = binary.LittleEndian.Uint16(rawValue)
 		return
 	}
 
-	deviceId = binary.LittleEndian.Uint16(rawValue)
+	err = fmt.Errorf("gave up after %d tries, last err: %w", numTries, err)
 	return
 }
 
