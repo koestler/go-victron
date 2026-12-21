@@ -17,7 +17,18 @@ import (
 	"github.com/koestler/go-victron/velog"
 )
 
+// Serial port configuration is:
+//   Baud rate: 19200
+//   Data bits: 8
+//   Parity: none
+//   Stop bits: 1
+//   Flow control: none
+
+// BaudRate is the serial port baud rate for VE.Direct communication.
 const BaudRate = 19200
+
+// DataBits is the number of data bits for VE.Direct communication.
+const DataBits = 8
 
 // IOPort is the interface for the underlying serial port.
 // Every operation must return in finite time, even if the device is unresponsive
