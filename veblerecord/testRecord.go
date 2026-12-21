@@ -23,32 +23,3 @@ func DecodeTestRecord(inp []byte) (ret TestRecord, err error) {
 	ret.Temperature = temperatureField(inp, 30)
 	return
 }
-
-func (r TestRecord) NumberRegisters() []NumberRegister {
-	return []NumberRegister{
-		{
-			Register: Register{
-				name:        "Uptime",
-				description: "Uptime",
-			},
-			value: r.Uptime,
-			unit:  "s",
-		},
-		{
-			Register: Register{
-				name:        "Temperature",
-				description: "Temperature",
-			},
-			value: r.Temperature,
-			unit:  "°C",
-		},
-	}
-}
-
-func (r TestRecord) EnumRegisters() []EnumRegister {
-	return []EnumRegister{}
-}
-
-func (r TestRecord) FieldListRegisters() []FieldListRegister {
-	return []FieldListRegister{}
-}

@@ -9,7 +9,7 @@ import (
 
 var ErrUnsupportedRecordType = errors.New("unsupported record type")
 
-func Decode(recordType veconst.BleRecordType, decryptedBytes []byte) (Registers, error) {
+func Decode(recordType veconst.BleRecordType, decryptedBytes []byte) (any, error) {
 	switch recordType {
 	case veconst.BleTestRecord:
 		return DecodeTestRecord(decryptedBytes)
