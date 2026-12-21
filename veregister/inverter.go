@@ -124,6 +124,17 @@ func AppendInverterProduct(rl *RegisterList) {
 			"V",
 		),
 	)
+	rl.AppendTextRegisterStruct(
+		newTextRegisterStruct(
+			"Product",
+			"Version",
+			"Firmware version",
+			108,
+			VersionAddress,
+			true,
+			false,
+		),
+	)
 	// Registers not implemented (see VE.Direct-HEX-Protocol-Phoenix-Inverter.pdf for details):
 	//   - 0x0090 BLE mode, 0xEC41 Settings changed
 }

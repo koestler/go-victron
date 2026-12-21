@@ -248,3 +248,8 @@ func (r FieldListRegisterStruct) Type() Type {
 func (r FieldListRegisterStruct) Factory() veconst.EnumSetFactory {
 	return r.factory
 }
+
+// VersionAddress is the address of the Version register.
+// It is not a real register: address 0 must not be read from the device. Instead, the Ping command must be sent
+// and its response decoded.
+const VersionAddress uint16 = 0

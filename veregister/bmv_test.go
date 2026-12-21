@@ -28,6 +28,7 @@ func TestAppendBmv(t *testing.T) {
 		"Text: category=Product, name=ModelName, description=Model name, sort=203, address=0x10B, static=true, writable=false",
 		"Text: category=Product, name=Description, description=Description, sort=204, address=0x10C, static=true, writable=false",
 		"Number: category=Product, name=Uptime, description=Device uptime, sort=205, address=0x120, static=false, writable=false, signed=false, factor=1, offset=0.000000, unit=s",
+		"Text: category=Product, name=Version, description=Firmware version, sort=206, address=0x0, static=true, writable=false",
 		"Number: category=Historic, name=DepthOfTheDeepestDischarge, description=Depth of the deepest discharge, sort=300, address=0x300, static=false, writable=false, signed=true, factor=10, offset=0.000000, unit=Ah",
 		"Number: category=Historic, name=DepthOfTheLastDischarge, description=Depth of the last discharge, sort=301, address=0x301, static=false, writable=false, signed=true, factor=10, offset=0.000000, unit=Ah",
 		"Number: category=Historic, name=DepthOfTheAverageDischarge, description=Depth of the average discharge, sort=302, address=0x302, static=false, writable=false, signed=true, factor=10, offset=0.000000, unit=Ah",

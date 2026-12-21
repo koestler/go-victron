@@ -49,13 +49,16 @@ func NewVedirect(cfg VedirectConfig, port vedirect.IOPort) (*VedirectDevice, err
 
 func (d *VedirectDevice) Ping(ctx context.Context) (p veproduct.Product, err error) {
 	defer d.forgetOnError(&err)
-	return d.identify(ctx, true)
+	if _, err = d.vd.Ping(ctx); err != nil {
+		return 0, classifyIdentifyError(ctx, fmt.Errorf("ping failed: %w", err))
+	}
+	return d.identify(ctx)
 }
 
 func (d *VedirectDevice) FetchAll(ctx context.Context) (rv RegisterValues, err error) {
 	defer d.forgetOnError(&err)
 
-	if _, err = d.identify(ctx, !d.known); err != nil {
+	if _, err = d.identify(ctx); err != nil {
 		return
 	}
 
@@ -74,7 +77,7 @@ func (d *VedirectDevice) Stream(ctx context.Context, h ValueHandler) (err error)
 	defer ticker.Stop()
 
 	for first := true; ; first = false {
-		if _, err = d.identify(ctx, !d.known); err != nil {
+		if _, err = d.identify(ctx); err != nil {
 			return
 		}
 		if err = d.poll(ctx, h, first); err != nil {
@@ -102,14 +105,8 @@ func (d *VedirectDevice) forgetOnError(err *error) {
 	}
 }
 
-// identify reads the device id (preceded by a ping if withPing) and checks it against the known product.
-func (d *VedirectDevice) identify(ctx context.Context, withPing bool) (veproduct.Product, error) {
-	if withPing {
-		if _, err := d.vd.Ping(ctx); err != nil {
-			return 0, classifyIdentifyError(ctx, fmt.Errorf("ping failed: %w", err))
-		}
-	}
-
+// identify reads the device id and checks it against the known product.
+func (d *VedirectDevice) identify(ctx context.Context) (veproduct.Product, error) {
 	deviceId, err := d.vd.GetDeviceId(ctx)
 	if err != nil {
 		return 0, classifyIdentifyError(ctx, fmt.Errorf("cannot get DeviceId: %w", err))
@@ -265,6 +262,13 @@ func (d *VedirectDevice) readNumber(ctx context.Context, r veregister.NumberRegi
 }
 
 func (d *VedirectDevice) readText(ctx context.Context, r veregister.TextRegisterStruct) (string, error) {
+	if r.Address() == veregister.VersionAddress {
+		pr, err := d.vd.Ping(ctx)
+		if err != nil {
+			return "", fmt.Errorf("fetching text register '%s' failed: ping failed: %w", r.Name(), err)
+		}
+		return pr.String(), nil
+	}
 	value, err := d.vd.GetString(ctx, r.Address())
 	if err != nil {
 		return "", fmt.Errorf("fetching text register '%s' failed: %w", r.Name(), err)

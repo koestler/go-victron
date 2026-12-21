@@ -14,6 +14,7 @@
 - **BREAKING**: `velog.NoOppLogger` renamed to `velog.NoOpLogger`.
 - also retry GetDeviceId (same as VeCommandGet)
 - **BREAKING**: `vedirect.Vedirect.Ping` now returns `(PingResponse, error)` with the decoded firmware version and type (new `PingResponse` and `FirmwareType`).
+- registerapi: VE.Direct devices deliver a new static text register `Version` (category Product, next to `SerialNumber`) with the firmware version and type from the ping response, e.g. `application 1.61`.
 
 ## 0.6.0
 - **BREAKING**: `vedirect` commands (`VeCommand`, `VeCommandGet`, `Ping`, `GetDeviceId`, `Get{Uint,Int}[NA]`, `GetString`)

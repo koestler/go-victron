@@ -155,6 +155,7 @@ func TestVedirectDeviceFetchAllRecorded(t *testing.T) {
 			"SystemYieldResettable=48.030000kWh",
 			"TailCurrent=2.000000A",
 			"TrackerMode=0:Off",
+			"Version=application 1.61",
 			"YieldToday=0.000000kWh",
 			"YieldYesterday=0.000000kWh",
 		}, "\n")
@@ -256,6 +257,7 @@ func TestVedirectDeviceFetchAllRecorded(t *testing.T) {
 			"SystemYieldResettable=627.530000kWh",
 			"TailCurrent=0.000000A",
 			"TrackerMode=2:MPP tracker",
+			"Version=application 1.61",
 			"YieldToday=0.200000kWh",
 			"YieldYesterday=0.670000kWh",
 		}, "\n")
@@ -356,6 +358,7 @@ func TestVedirectDeviceFetchAllRecorded(t *testing.T) {
 			"SystemYieldResettable=390.800000kWh",
 			"TailCurrent=2.000000A",
 			"TrackerMode=2:MPP tracker",
+			"Version=application 1.61",
 			"YieldToday=0.290000kWh",
 			"YieldYesterday=0.330000kWh",
 		}, "\n")
@@ -432,6 +435,7 @@ func TestVedirectDeviceFetchAllRecorded(t *testing.T) {
 			"TTG=14400.000000min",
 			"TimeSinceFullCharge=259983.000000s",
 			"Uptime=4074867.000000s",
+			"Version=application 4.14",
 		}, "\n")
 
 		runFetchAllTest(t, ioMap, expected)
@@ -506,6 +510,7 @@ func TestVedirectDeviceFetchAllRecorded(t *testing.T) {
 			"TTG=1913.000000min",
 			"TimeSinceFullCharge=259791.000000s",
 			"Uptime=21907064.000000s",
+			"Version=application 4.14",
 		}, "\n")
 
 		runFetchAllTest(t, ioMap, expected)

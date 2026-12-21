@@ -65,6 +65,17 @@ func AppendSolarProduct(rl *RegisterList) {
 			false,
 		),
 	)
+	rl.AppendTextRegisterStruct(
+		newTextRegisterStruct(
+			"Product",
+			"Version",
+			"Firmware version",
+			304,
+			VersionAddress,
+			true,
+			false,
+		),
+	)
 	// skipped capabilities (register 0x0140)
 }
 

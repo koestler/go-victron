@@ -23,6 +23,7 @@ func TestAppendInverter(t *testing.T) {
 		"Number: category=Product, name=ACOutRatedPower, description=AC Out Rated Power, sort=105, address=0x2203, static=true, writable=false, signed=true, factor=1, offset=0.000000, unit=VA",
 		"Number: category=Product, name=ACOutNomVoltage, description=AC Out Nominal Voltage, sort=106, address=0x2202, static=true, writable=false, signed=false, factor=1, offset=0.000000, unit=V",
 		"Number: category=Product, name=BatVoltage, description=Battery Voltage, sort=107, address=0xEDEF, static=true, writable=false, signed=false, factor=1, offset=0.000000, unit=V",
+		"Text: category=Product, name=Version, description=Firmware version, sort=108, address=0x0, static=true, writable=false",
 		"FieldList: category=Operation, name=OffReason, description=Device off reasons, sort=200, address=0x207, static=false, writable=false, fieldList=map[0:No input power 2:Soft power button or SW controller 3:HW remote input connector 4:Internal reason (see alarm reason) 5:PayGo, out of credit, need token]",
 		"FieldList: category=Operation, name=WarningReason, description=Warning reasons, sort=210, address=0x31C, static=false, writable=false, fieldList=map[0:Low battery voltage 1:High battery voltage 5:Low temperature 6:High temperature 8:Overload 9:Poor DC connection 10:Low AC-output voltage 11:High AC-output voltage]",
 		"Enum: category=Operation, name=DeviceMode, description=Device mode, sort=300, address=0x200, static=false, writable=false, enum=map[2:Inverter On 3:Device On 4:Device Off 5:Eco mode 253:Hibernate]",

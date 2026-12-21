@@ -85,6 +85,17 @@ func AppendBmvProduct(rl *RegisterList) {
 			"s",
 		),
 	)
+	rl.AppendTextRegisterStruct(
+		newTextRegisterStruct(
+			"Product",
+			"Version",
+			"Firmware version",
+			206,
+			VersionAddress,
+			true,
+			false,
+		),
+	)
 	// skipped Bluetooth capabilities (register 0x0150)
 }
 
