@@ -1,32 +1,30 @@
-package vedirectapi
+package registerapi
 
 import (
 	"context"
-	"github.com/koestler/go-victron/internal/vetest"
-	"github.com/koestler/go-victron/vedirect"
 	"sort"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/koestler/go-victron/internal/vetest"
 )
 
-func runNewRegisterApiTest(t *testing.T, ioMap map[string]string, expected string) {
+// runFetchAllTest replays a recorded VE.Direct session and compares the values of all registers.
+func runFetchAllTest(t *testing.T, ioMap map[string]string, expected string) {
 	io := vetest.NewLookupIOPort(t, ioMap)
 	defer io.CheckEverythingHeard()
-	defer io.CheckClosed()
 
 	ctx, cancel := context.WithTimeout(t.Context(), time.Second)
 	defer cancel()
 
-	api, err := NewRegisterApi(ctx, io, vedirect.Config{})
+	d, err := NewVedirect(DefaultVedirectConfig(), io)
 	if err != nil {
-		t.Errorf("cannot create api: %v", err)
-		return
+		t.Fatalf("cannot create device: %v", err)
 	}
-	defer api.Close() //nolint:errcheck
-	regs, err := api.ReadAllRegisters(ctx)
+	regs, err := d.FetchAll(ctx)
 	if err != nil {
-		t.Errorf("cannot read all registers: %v", err)
+		t.Errorf("cannot fetch all registers: %v", err)
 		return
 	}
 
@@ -48,20 +46,22 @@ func runNewRegisterApiTest(t *testing.T, ioMap map[string]string, expected strin
 	}
 }
 
-func TestNewRegisterApiUnknownProductClosesPort(t *testing.T) {
+func TestVedirectDeviceUnknownProduct(t *testing.T) {
 	io := vetest.NewLookupIOPort(t, map[string]string{
 		":154\n": ":51641F9\n",
 		":451\n": ":1FFA0B5\n",
 	})
-
-	_, err := NewRegisterApi(t.Context(), io, vedirect.Config{})
+	d, err := NewVedirect(DefaultVedirectConfig(), io)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = d.Ping(t.Context())
 	if err == nil || !strings.Contains(err.Error(), "unknown product id 0xA0FF") {
 		t.Fatalf("expected unknown-product error, got %v", err)
 	}
-	io.CheckClosed()
 }
 
-func TestRegisterApi_ReadAllRegisters(t *testing.T) {
+func TestVedirectDeviceFetchAllRecorded(t *testing.T) {
 	t.Run("Solar Lab", func(t *testing.T) {
 		ioMap := map[string]string{
 			":154\n": "\x00\r\nSER#\tHQ19499RHC5\r\nV\t11880\r\nI\t0\r\nVPV\t10\r\nPPV\t0\r\nCS\t0\r\n" +
@@ -159,7 +159,7 @@ func TestRegisterApi_ReadAllRegisters(t *testing.T) {
 			"YieldYesterday=0.000000kWh",
 		}, "\n")
 
-		runNewRegisterApiTest(t, ioMap, expected)
+		runFetchAllTest(t, ioMap, expected)
 	})
 
 	t.Run("Solar Piegn Main", func(t *testing.T) {
@@ -260,7 +260,7 @@ func TestRegisterApi_ReadAllRegisters(t *testing.T) {
 			"YieldYesterday=0.670000kWh",
 		}, "\n")
 
-		runNewRegisterApiTest(t, ioMap, expected)
+		runFetchAllTest(t, ioMap, expected)
 	})
 
 	t.Run("Solar Piegn Aux", func(t *testing.T) {
@@ -360,7 +360,7 @@ func TestRegisterApi_ReadAllRegisters(t *testing.T) {
 			"YieldYesterday=0.330000kWh",
 		}, "\n")
 
-		runNewRegisterApiTest(t, ioMap, expected)
+		runFetchAllTest(t, ioMap, expected)
 	})
 
 	t.Run("BMV Piegn Main", func(t *testing.T) {
@@ -434,7 +434,7 @@ func TestRegisterApi_ReadAllRegisters(t *testing.T) {
 			"Uptime=4074867.000000s",
 		}, "\n")
 
-		runNewRegisterApiTest(t, ioMap, expected)
+		runFetchAllTest(t, ioMap, expected)
 	})
 
 	t.Run("BMV Piegn Aux", func(t *testing.T) {
@@ -508,6 +508,6 @@ func TestRegisterApi_ReadAllRegisters(t *testing.T) {
 			"Uptime=21907064.000000s",
 		}, "\n")
 
-		runNewRegisterApiTest(t, ioMap, expected)
+		runFetchAllTest(t, ioMap, expected)
 	})
 }
