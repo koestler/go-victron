@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.7.0
+- New `veblemux`: driver-agnostic dispatcher for Victron BLE advertisements (routing by address, `Unmatched` for discovery).
+- veble: new `Advertisement` type.
 - vedirect: new `ErrInvalidRegisterData` (wraps `ErrProtocol`) for undecodable register values; the `Ping` length check wraps `ErrProtocol`; new `DefaultConfig()`.
 - **BREAKING**: `vedirect.Logger` (`Println`) removed in favour of `velog.Logger` (`Printf`); `vedirect.Config` uses it.
 - **BREAKING**: `vedirectapi.FileLogger` moved to `vedirect.FileLogger` and implements `velog.Logger`.

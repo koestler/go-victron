@@ -1,0 +1,181 @@
+package veblemux
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/koestler/go-victron/veble"
+)
+
+func raw(address, name string, payload ...byte) RawAdvertisement {
+	return RawAdvertisement{
+		Address:          address,
+		Name:             name,
+		RSSI:             -60,
+		ManufacturerData: append([]byte{0xe1, 0x02}, payload...),
+	}
+}
+
+func newMux(t *testing.T) *Mux {
+	t.Helper()
+	m, err := New(DefaultConfig())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+func recv(t *testing.T, ch <-chan veble.Advertisement) (a veble.Advertisement, ok bool) {
+	t.Helper()
+	select {
+	case a, ok = <-ch:
+	default:
+		t.Fatal("no advertisement available")
+	}
+	return
+}
+
+func TestNewInvalidConfig(t *testing.T) {
+	if _, err := New(Config{}); !errors.Is(err, ErrInvalidConfig) {
+		t.Errorf("expected ErrInvalidConfig, got %v", err)
+	}
+}
+
+func TestRoutingByNormalizedAddress(t *testing.T) {
+	m := newMux(t)
+	ch, unsub := m.Subscribe("E6-75-A3-1E-A8-72")
+	defer unsub()
+	other, unsubOther := m.Subscribe("e6:75:a3:1e:a8:73")
+	defer unsubOther()
+
+	m.Handle(raw("e6:75:a3:1e:a8:72", "", 0x10, 0x01))
+
+	a, _ := recv(t, ch)
+	if string(a.ManufacturerData) != "\x10\x01" || a.RSSI != -60 || a.Address != "e6:75:a3:1e:a8:72" {
+		t.Errorf("unexpected advertisement: %+v", a)
+	}
+	if len(other) != 0 {
+		t.Error("advertisement routed to the wrong subscriber")
+	}
+}
+
+func TestSubscribeByNameDoesNotMatch(t *testing.T) {
+	m := newMux(t)
+	ch, unsub := m.Subscribe("SmartSolar")
+	defer unsub()
+	m.Handle(raw("e6:75:a3:1e:a8:72", "SmartSolar", 0x10))
+	if len(ch) != 0 {
+		t.Error("routed by name")
+	}
+}
+
+func TestMultipleSubscribersSameAddress(t *testing.T) {
+	m := newMux(t)
+	c1, u1 := m.Subscribe("aa:bb")
+	defer u1()
+	c2, u2 := m.Subscribe("aa:bb")
+	defer u2()
+	m.Handle(raw("aa:bb", "", 0x10))
+	recv(t, c1)
+	recv(t, c2)
+}
+
+func TestIgnoresNonVictron(t *testing.T) {
+	m := newMux(t)
+	un, unsub := m.Unmatched()
+	defer unsub()
+	m.Handle(RawAdvertisement{Address: "aa:bb", ManufacturerData: []byte{0x4c, 0x00, 0x10}})
+	m.Handle(RawAdvertisement{Address: "aa:bb", ManufacturerData: []byte{0xe1}})
+	if len(un) != 0 {
+		t.Error("non Victron data must be ignored")
+	}
+}
+
+func TestNameCaching(t *testing.T) {
+	m := newMux(t)
+	ch, unsub := m.Subscribe("aa:bb")
+	defer unsub()
+
+	m.Handle(raw("aa:bb", "", 0x10))
+	if a, _ := recv(t, ch); a.Name != "" {
+		t.Errorf("unexpected name %q", a.Name)
+	}
+	m.Handle(raw("aa:bb", "SmartSolar", 0x10))
+	m.Handle(raw("aa:bb", "", 0x10))
+	recv(t, ch)
+	if a, _ := recv(t, ch); a.Name != "SmartSolar" {
+		t.Errorf("expected cached name, got %q", a.Name)
+	}
+}
+
+func TestUnmatched(t *testing.T) {
+	m := newMux(t)
+	un, unsubUn := m.Unmatched()
+	defer unsubUn()
+
+	m.Handle(raw("aa:bb", "Dev", 0x10))
+	if a := <-un; a.Address != "aa:bb" || a.Name != "Dev" || len(a.ManufacturerData) != 3 {
+		t.Errorf("unexpected unmatched advertisement: %+v", a)
+	}
+
+	ch, unsub := m.Subscribe("aa:bb")
+	m.Handle(raw("aa:bb", "", 0x10))
+	if len(un) != 0 {
+		t.Error("matched advertisement delivered to Unmatched")
+	}
+	recv(t, ch)
+
+	unsub()
+	m.Handle(raw("aa:bb", "", 0x10))
+	if len(un) != 1 {
+		t.Error("expected advertisement in Unmatched after unsubscribe")
+	}
+}
+
+func TestSlowSubscriberDrops(t *testing.T) {
+	m, err := New(Config{BufferSize: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ch, unsub := m.Subscribe("aa:bb")
+	defer unsub()
+	for i := 0; i < 5; i++ {
+		m.Handle(raw("aa:bb", "", 0x10))
+	}
+	if len(ch) != 2 {
+		t.Errorf("expected 2 buffered advertisements, got %d", len(ch))
+	}
+}
+
+func TestUnsubscribeIdempotentAndCloses(t *testing.T) {
+	m := newMux(t)
+	ch, unsub := m.Subscribe("aa:bb")
+	unsub()
+	unsub()
+	if _, ok := <-ch; ok {
+		t.Error("channel not closed")
+	}
+	m.Handle(raw("aa:bb", "", 0x10))
+}
+
+func TestClose(t *testing.T) {
+	m := newMux(t)
+	ch, unsub := m.Subscribe("aa:bb")
+	un, unsubUn := m.Unmatched()
+	m.Close()
+	m.Close()
+	if _, ok := <-ch; ok {
+		t.Error("subscriber channel not closed")
+	}
+	if _, ok := <-un; ok {
+		t.Error("unmatched channel not closed")
+	}
+	unsub()
+	unsubUn()
+	m.Handle(raw("aa:bb", "", 0x10))
+
+	late, _ := m.Subscribe("aa:bb")
+	if _, ok := <-late; ok {
+		t.Error("subscribe on closed mux must return a closed channel")
+	}
+}
