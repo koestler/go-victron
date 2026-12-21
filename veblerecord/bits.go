@@ -19,14 +19,6 @@ func minLen(bits int) int {
 	return (bits + 7) / 8
 }
 
-// naUint8 converts a raw uint8 value to float64 where 0xFF means not available.
-func naUint8(v uint8) float64 {
-	if v == 0xFF {
-		return math.NaN()
-	}
-	return float64(v)
-}
-
 // unsignedField decodes an unsigned field. All bits set means not available.
 func unsignedField(inp []byte, start, n int, scale float64) float64 {
 	v := readBits(inp, start, n)
