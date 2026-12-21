@@ -3,11 +3,13 @@
 package veblemux
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/koestler/go-victron/veble"
 	"github.com/koestler/go-victron/veconst"
@@ -16,15 +18,22 @@ import (
 
 var ErrInvalidConfig = errors.New("invalid veblemux config")
 
-const DefaultBufferSize = 16
+const (
+	DefaultBufferSize           = 16
+	DefaultDeduplicationTimeout = 100 * time.Millisecond
+)
 
 type Config struct {
-	BufferSize  int          // per Subscribe / Unmatched channel, must be > 0. Default: DefaultBufferSize
-	DebugLogger velog.Logger // optional: nil (default) = no debug output
+	BufferSize           int           // per Subscribe / Unmatched channel, must be > 0. Default: DefaultBufferSize
+	DeduplicationTimeout time.Duration // must be >= 0; 0 disables deduplication. Default: DefaultDeduplicationTimeout
+	DebugLogger          velog.Logger  // optional: nil (default) = no debug output
 }
 
 func DefaultConfig() Config {
-	return Config{BufferSize: DefaultBufferSize}
+	return Config{
+		BufferSize:           DefaultBufferSize,
+		DeduplicationTimeout: DefaultDeduplicationTimeout,
+	}
 }
 
 // Mux is safe for concurrent use. All state is owned by the run goroutine started in New; the methods only
@@ -44,7 +53,15 @@ type Mux struct {
 type state struct {
 	subscriptions map[string][]chan veble.DedupAdvertisement // key: normalized address
 	unmatched     []chan veble.DedupAdvertisement
-	names         map[string]string // last non-empty local name per normalized address
+	names         map[string]string    // last non-empty local name per normalized address
+	forwarded     map[string]forwarded // key: normalized address
+}
+
+// forwarded is the last advertisement forwarded for an address, used for deduplication.
+type forwarded struct {
+	data          []byte
+	at            time.Time
+	receivedCount int // 1 + duplicates dropped since it was forwarded
 }
 
 // subscribeRequest has exactly one of ch / unmatchedCh set.
@@ -64,6 +81,9 @@ type unsubscribeRequest struct {
 func New(cfg Config) (*Mux, error) {
 	if cfg.BufferSize <= 0 {
 		return nil, fmt.Errorf("%w: BufferSize must be > 0", ErrInvalidConfig)
+	}
+	if cfg.DeduplicationTimeout < 0 {
+		return nil, fmt.Errorf("%w: DeduplicationTimeout must be >= 0", ErrInvalidConfig)
 	}
 	var logger velog.Logger = velog.NoOpLogger{}
 	if cfg.DebugLogger != nil {
@@ -89,6 +109,7 @@ func (m *Mux) run() {
 	st := state{
 		subscriptions: make(map[string][]chan veble.DedupAdvertisement),
 		names:         make(map[string]string),
+		forwarded:     make(map[string]forwarded),
 	}
 
 	for {
@@ -152,6 +173,12 @@ func (m *Mux) route(st *state, a veble.Advertisement) {
 	}
 
 	adv := veble.DedupAdvertisement{Advertisement: a}
+	if m.cfg.DeduplicationTimeout > 0 {
+		var forward bool
+		if adv.PrevReceivedCount, forward = m.deduplicate(st, key, a); !forward {
+			return
+		}
+	}
 
 	subs := st.subscriptions[key]
 	if len(subs) == 0 {
@@ -174,6 +201,28 @@ func (m *Mux) route(st *state, a veble.Advertisement) {
 	}
 }
 
+// deduplicate drops an advertisement identical to the last forwarded one of the same address within
+// DeduplicationTimeout. The window is measured from the last forwarded advertisement, duplicates do not extend it.
+// If forward is true, prevReceivedCount is how often the previously forwarded one was received.
+func (m *Mux) deduplicate(st *state, key string, a veble.Advertisement) (prevReceivedCount int, forward bool) {
+	now := time.Now()
+	last := st.forwarded[key]
+
+	if now.Sub(last.at) < m.cfg.DeduplicationTimeout && bytes.Equal(last.data, a.ManufacturerData) {
+		last.receivedCount++
+		st.forwarded[key] = last
+		return 0, false
+	}
+
+	st.forwarded[key] = forwarded{
+		// the scan callback may reuse its buffer
+		data:          slices.Clone(a.ManufacturerData),
+		at:            now,
+		receivedCount: 1,
+	}
+	return last.receivedCount, true
+}
+
 // normalizeAddress makes addresses comparable regardless of case and separators.
 func normalizeAddress(address string) string {
 	return strings.ToLower(strings.NewReplacer(":", "", "-", "").Replace(address))
@@ -181,8 +230,8 @@ func normalizeAddress(address string) string {
 
 // Handle is called from the consumer's scan callback (may be called concurrently).
 // It keeps only Victron manufacturer data (the company id stays in ManufacturerData), remembers the last non-empty local name per address
-// (display only, never used for routing) and routes the advertisement to the subscribers of its address,
-// or to Unmatched if there are none. It is ignored after Close.
+// (display only, never used for routing), drops duplicates and routes the advertisement to the subscribers of its
+// address, or to Unmatched if there are none. It is ignored after Close.
 func (m *Mux) Handle(a veble.Advertisement) {
 	select {
 	case m.handleChannel <- a:

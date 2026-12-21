@@ -1,3 +1,3 @@
 module github.com/koestler/go-victron
 
-go 1.24
+go 1.25

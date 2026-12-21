@@ -31,7 +31,8 @@ func (a Advertisement) Decode(l velog.Logger) (EncryptedFrame, error) {
 type DedupAdvertisement struct {
 	Advertisement
 
-	// PrevDuplicateCount is the number of duplicates of the previous forwarded advertisement of the same device
-	// that were dropped by the deduplication. 0 if the source does not deduplicate.
-	PrevDuplicateCount int
+	// PrevReceivedCount is the number of times the previous forwarded advertisement of the same device was received
+	// (1 + the duplicates dropped by the deduplication). 0 if there is no previous one or if the source does not
+	// deduplicate.
+	PrevReceivedCount int
 }

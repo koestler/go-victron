@@ -1,7 +1,8 @@
 # Changelog
 
 ## 0.7.0
-- New `veblemux`: driver-agnostic dispatcher for Victron BLE advertisements (routing by address, `Unmatched` for discovery).
+- Require Go 1.25.
+- New `veblemux`: driver-agnostic dispatcher for Victron BLE advertisements (routing by address, `Unmatched` for discovery, per-device deduplication via `DefaultDeduplicationTimeout`).
 - veble: new `Advertisement` (with `Decode`) and `DedupAdvertisement` types.
 - vedirect: new `ErrInvalidRegisterData` (wraps `ErrProtocol`) for undecodable register values; the `Ping` length check wraps `ErrProtocol`; new `DefaultConfig()`.
 - **BREAKING**: `vedirect.Logger` (`Println`) removed in favour of `velog.Logger` (`Printf`); `vedirect.Config` uses it.

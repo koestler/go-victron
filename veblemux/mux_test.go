@@ -3,6 +3,8 @@ package veblemux
 import (
 	"errors"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/koestler/go-victron/veble"
 )
@@ -18,7 +20,9 @@ func raw(address, name string, payload ...byte) veble.Advertisement {
 
 func newMux(t *testing.T) *Mux {
 	t.Helper()
-	m, err := New(DefaultConfig())
+	cfg := DefaultConfig()
+	cfg.DeduplicationTimeout = 0 // the tests send identical payloads in a row
+	m, err := New(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,8 +50,13 @@ func recv(t *testing.T, ch <-chan veble.DedupAdvertisement) (a veble.DedupAdvert
 }
 
 func TestNewInvalidConfig(t *testing.T) {
-	if _, err := New(Config{}); !errors.Is(err, ErrInvalidConfig) {
-		t.Errorf("expected ErrInvalidConfig, got %v", err)
+	for name, cfg := range map[string]Config{
+		"zero buffer size":       {},
+		"negative dedup timeout": {BufferSize: 1, DeduplicationTimeout: -1},
+	} {
+		if _, err := New(cfg); !errors.Is(err, ErrInvalidConfig) {
+			t.Errorf("%s: expected ErrInvalidConfig, got %v", name, err)
+		}
 	}
 }
 
@@ -181,4 +190,102 @@ func TestClose(t *testing.T) {
 	if _, ok := <-late; ok {
 		t.Error("subscribe on closed mux must return a closed channel")
 	}
+}
+
+func TestDeduplication(t *testing.T) {
+	// the mux is created inside the synctest bubble, so its goroutine uses the fake clock
+	setup := func(t *testing.T, timeout time.Duration) (*Mux, <-chan veble.DedupAdvertisement) {
+		t.Helper()
+		cfg := DefaultConfig()
+		cfg.DeduplicationTimeout = timeout
+		m, err := New(cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(m.Close)
+		ch, unsub := m.Subscribe("aa:bb")
+		t.Cleanup(unsub)
+		return m, ch
+	}
+
+	t.Run("identical payload within the timeout is dropped, after it forwarded", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			m, ch := setup(t, 100*time.Millisecond)
+			handle(t, m, raw("aa:bb", "", 0x10))
+			time.Sleep(60 * time.Millisecond)
+			handle(t, m, raw("aa:bb", "", 0x10))
+			time.Sleep(60 * time.Millisecond) // 120ms after the forwarded one: duplicates do not extend the window
+			handle(t, m, raw("aa:bb", "", 0x10))
+			if len(ch) != 2 {
+				t.Errorf("expected 2 forwarded advertisements, got %d", len(ch))
+			}
+		})
+	})
+
+	t.Run("different payload is forwarded", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			m, ch := setup(t, 100*time.Millisecond)
+			handle(t, m, raw("aa:bb", "", 0x10))
+			handle(t, m, raw("aa:bb", "", 0x11))
+			if len(ch) != 2 {
+				t.Errorf("expected 2 forwarded advertisements, got %d", len(ch))
+			}
+		})
+	})
+
+	t.Run("is per address", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			m, ch := setup(t, 100*time.Millisecond)
+			other, unsub := m.Unmatched()
+			defer unsub()
+			handle(t, m, raw("aa:bb", "", 0x10))
+			handle(t, m, raw("cc:dd", "", 0x10))
+			if len(ch) != 1 || len(other) != 1 {
+				t.Errorf("expected one advertisement each, got %d and %d", len(ch), len(other))
+			}
+		})
+	})
+
+	t.Run("applies to Unmatched", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			m, _ := setup(t, 100*time.Millisecond)
+			un, unsub := m.Unmatched()
+			defer unsub()
+			handle(t, m, raw("cc:dd", "", 0x10))
+			handle(t, m, raw("cc:dd", "", 0x10))
+			if len(un) != 1 {
+				t.Errorf("expected 1 advertisement, got %d", len(un))
+			}
+		})
+	})
+
+	t.Run("timeout 0 disables deduplication", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			m, ch := setup(t, 0)
+			handle(t, m, raw("aa:bb", "", 0x10))
+			handle(t, m, raw("aa:bb", "", 0x10))
+			if len(ch) != 2 {
+				t.Errorf("expected 2 forwarded advertisements, got %d", len(ch))
+			}
+		})
+	})
+
+	t.Run("PrevReceivedCount lags one advertisement and resets", func(t *testing.T) {
+		synctest.Test(t, func(t *testing.T) {
+			m, ch := setup(t, 100*time.Millisecond)
+			handle(t, m, raw("aa:bb", "", 0x10))
+			handle(t, m, raw("aa:bb", "", 0x10))
+			handle(t, m, raw("aa:bb", "", 0x10))
+			time.Sleep(time.Second)
+			handle(t, m, raw("aa:bb", "", 0x10))
+			time.Sleep(time.Second)
+			handle(t, m, raw("aa:bb", "", 0x10))
+
+			for i, want := range []int{0, 3, 1} {
+				if a, _ := recv(t, ch); a.PrevReceivedCount != want {
+					t.Errorf("advertisement %d: PrevReceivedCount=%d, want %d", i, a.PrevReceivedCount, want)
+				}
+			}
+		})
+	})
 }
