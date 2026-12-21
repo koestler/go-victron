@@ -59,18 +59,8 @@ func (d *VedirectDevice) FetchAll(ctx context.Context) (rv RegisterValues, err e
 		return
 	}
 
-	rv = RegisterValues{
-		NumberValues:    make(map[string]NumberRegisterValue, len(d.registers.NumberRegisters)),
-		TextValues:      make(map[string]TextRegisterValue, len(d.registers.TextRegisters)),
-		EnumValues:      make(map[string]EnumRegisterValue, len(d.registers.EnumRegisters)),
-		FieldListValues: make(map[string]FieldListValue, len(d.registers.FieldListRegisters)),
-	}
-	err = d.poll(ctx, ValueHandler{
-		Number:    func(v NumberRegisterValue) { rv.NumberValues[v.Name()] = v },
-		Text:      func(v TextRegisterValue) { rv.TextValues[v.Name()] = v },
-		Enum:      func(v EnumRegisterValue) { rv.EnumValues[v.Name()] = v },
-		FieldList: func(v FieldListValue) { rv.FieldListValues[v.Name()] = v },
-	}, true)
+	rv, h := newRegisterValues(d.registers)
+	err = d.poll(ctx, h, true)
 	return
 }
 

@@ -141,3 +141,19 @@ func (rv RegisterValues) GetList() []RegisterValue {
 
 	return list
 }
+
+// newRegisterValues returns an empty RegisterValues and a ValueHandler that collects the delivered values in it.
+func newRegisterValues(rl veregister.RegisterList) (RegisterValues, ValueHandler) {
+	rv := RegisterValues{
+		NumberValues:    make(map[string]NumberRegisterValue, len(rl.NumberRegisters)),
+		TextValues:      make(map[string]TextRegisterValue, len(rl.TextRegisters)),
+		EnumValues:      make(map[string]EnumRegisterValue, len(rl.EnumRegisters)),
+		FieldListValues: make(map[string]FieldListValue, len(rl.FieldListRegisters)),
+	}
+	return rv, ValueHandler{
+		Number:    func(v NumberRegisterValue) { rv.NumberValues[v.Name()] = v },
+		Text:      func(v TextRegisterValue) { rv.TextValues[v.Name()] = v },
+		Enum:      func(v EnumRegisterValue) { rv.EnumValues[v.Name()] = v },
+		FieldList: func(v FieldListValue) { rv.FieldListValues[v.Name()] = v },
+	}
+}

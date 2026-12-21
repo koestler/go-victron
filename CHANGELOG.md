@@ -3,7 +3,7 @@
 ## 0.7.0
 - veregister: new `GetBleRegisterListByRecordType` with the BLE registers per record type (including `Rssi`, `ReceivedCount`, `Address`, `Name`).
 - **BREAKING**: veblerecord: records are plain typed structs; the `Registers` interface and the `*Register` types are removed, `Decode` returns `any`. Use `veregister.GetBleRegisterListByRecordType` for register metadata.
-- New `registerapi` package (in progress): `Device` interface, `VedirectDevice` (`NewVedirect`), `BleMux`, configs with `Default*`, `ValueHandler`, register value types and sentinel errors.
+- New `registerapi` package (in progress): `Device` interface, `VedirectDevice` (`NewVedirect`), `BleDevice` (`NewBle`), `BleMux`, configs with `Default*`, `ValueHandler`, register value types and sentinel errors.
 - Require Go 1.25.
 - New `veblemux`: driver-agnostic dispatcher for Victron BLE advertisements (routing by address, `Unmatched` for discovery, per-device deduplication via `DefaultDeduplicationTimeout`).
 - veble: new `Advertisement` (with `Decode`) and `DedupAdvertisement` types.
