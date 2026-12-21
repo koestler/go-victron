@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.7.0
+- veregister: new `GetBleRegisterListByRecordType` with the BLE registers per record type (including `Rssi`, `ReceivedCount`, `Address`, `Name`).
 - Require Go 1.25.
 - New `veblemux`: driver-agnostic dispatcher for Victron BLE advertisements (routing by address, `Unmatched` for discovery, per-device deduplication via `DefaultDeduplicationTimeout`).
 - veble: new `Advertisement` (with `Decode`) and `DedupAdvertisement` types.

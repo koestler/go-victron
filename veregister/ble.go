@@ -1,0 +1,45 @@
+package veregister
+
+import (
+	"fmt"
+
+	"github.com/koestler/go-victron/veconst"
+)
+
+var ErrUnsupportedRecordType = fmt.Errorf("unsupported BLE record type")
+
+// GetBleRegisterListByRecordType returns the registers delivered by Victron devices in Instant Readout advertisements.
+// The set is fixed per record type; the Address() of all BLE registers is 0.
+func GetBleRegisterListByRecordType(recordType veconst.BleRecordType) (rl RegisterList, err error) {
+	rl = NewRegisterList()
+
+	switch recordType {
+	case veconst.BleTestRecord:
+		AppendBleTestRecord(&rl)
+	default:
+		return rl, fmt.Errorf("%w: 0x%02x", ErrUnsupportedRecordType, uint8(recordType))
+	}
+
+	AppendBleReception(&rl)
+	return
+}
+
+// AppendBleReception appends the registers that describe the reception of an advertisement.
+func AppendBleReception(rl *RegisterList) {
+	rl.AppendNumberRegisterStruct(
+		newNumberRegisterStruct("Ble", "Rssi", "RSSI", 1000, 0, false, false, true, 1, 0, "dBm"),
+		newNumberRegisterStruct("Ble", "ReceivedCount", "Received count", 1001, 0, false, false, false, 1, 0, ""),
+	)
+	rl.AppendTextRegisterStruct(
+		newTextRegisterStruct("Ble", "Address", "Address", 1002, 0, false, false),
+		newTextRegisterStruct("Ble", "Name", "Name", 1003, 0, false, false),
+	)
+}
+
+// AppendBleTestRecord appends the registers of the test record (used by Victron's software test applications).
+func AppendBleTestRecord(rl *RegisterList) {
+	rl.AppendNumberRegisterStruct(
+		newNumberRegisterStruct("Product", "Uptime", "Device uptime", 205, 0, false, false, false, 1, 0, "s"),
+		newNumberRegisterStruct("Monitor", "Temperature", "Temperature", 100, 0, false, false, true, 1, 0, "°C"),
+	)
+}
