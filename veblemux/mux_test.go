@@ -22,7 +22,16 @@ func newMux(t *testing.T) *Mux {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(m.Close)
 	return m
+}
+
+// handle feeds a into m and returns once it is processed: run handles requests sequentially, so the
+// round trip of an unsubscribe request is completed after the preceding advertisement was routed.
+func handle(m *Mux, a RawAdvertisement) {
+	m.Handle(a)
+	_, unsubscribe := m.Subscribe("flush")
+	unsubscribe()
 }
 
 func recv(t *testing.T, ch <-chan veble.Advertisement) (a veble.Advertisement, ok bool) {
@@ -48,7 +57,7 @@ func TestRoutingByNormalizedAddress(t *testing.T) {
 	other, unsubOther := m.Subscribe("e6:75:a3:1e:a8:73")
 	defer unsubOther()
 
-	m.Handle(raw("e6:75:a3:1e:a8:72", "", 0x10, 0x01))
+	handle(m, raw("e6:75:a3:1e:a8:72", "", 0x10, 0x01))
 
 	a, _ := recv(t, ch)
 	if string(a.ManufacturerData) != "\x10\x01" || a.RSSI != -60 || a.Address != "e6:75:a3:1e:a8:72" {
@@ -63,7 +72,7 @@ func TestSubscribeByNameDoesNotMatch(t *testing.T) {
 	m := newMux(t)
 	ch, unsub := m.Subscribe("SmartSolar")
 	defer unsub()
-	m.Handle(raw("e6:75:a3:1e:a8:72", "SmartSolar", 0x10))
+	handle(m, raw("e6:75:a3:1e:a8:72", "SmartSolar", 0x10))
 	if len(ch) != 0 {
 		t.Error("routed by name")
 	}
@@ -75,7 +84,7 @@ func TestMultipleSubscribersSameAddress(t *testing.T) {
 	defer u1()
 	c2, u2 := m.Subscribe("aa:bb")
 	defer u2()
-	m.Handle(raw("aa:bb", "", 0x10))
+	handle(m, raw("aa:bb", "", 0x10))
 	recv(t, c1)
 	recv(t, c2)
 }
@@ -84,8 +93,8 @@ func TestIgnoresNonVictron(t *testing.T) {
 	m := newMux(t)
 	un, unsub := m.Unmatched()
 	defer unsub()
-	m.Handle(RawAdvertisement{Address: "aa:bb", ManufacturerData: []byte{0x4c, 0x00, 0x10}})
-	m.Handle(RawAdvertisement{Address: "aa:bb", ManufacturerData: []byte{0xe1}})
+	handle(m, RawAdvertisement{Address: "aa:bb", ManufacturerData: []byte{0x4c, 0x00, 0x10}})
+	handle(m, RawAdvertisement{Address: "aa:bb", ManufacturerData: []byte{0xe1}})
 	if len(un) != 0 {
 		t.Error("non Victron data must be ignored")
 	}
@@ -96,12 +105,12 @@ func TestNameCaching(t *testing.T) {
 	ch, unsub := m.Subscribe("aa:bb")
 	defer unsub()
 
-	m.Handle(raw("aa:bb", "", 0x10))
+	handle(m, raw("aa:bb", "", 0x10))
 	if a, _ := recv(t, ch); a.Name != "" {
 		t.Errorf("unexpected name %q", a.Name)
 	}
-	m.Handle(raw("aa:bb", "SmartSolar", 0x10))
-	m.Handle(raw("aa:bb", "", 0x10))
+	handle(m, raw("aa:bb", "SmartSolar", 0x10))
+	handle(m, raw("aa:bb", "", 0x10))
 	recv(t, ch)
 	if a, _ := recv(t, ch); a.Name != "SmartSolar" {
 		t.Errorf("expected cached name, got %q", a.Name)
@@ -113,20 +122,20 @@ func TestUnmatched(t *testing.T) {
 	un, unsubUn := m.Unmatched()
 	defer unsubUn()
 
-	m.Handle(raw("aa:bb", "Dev", 0x10))
+	handle(m, raw("aa:bb", "Dev", 0x10))
 	if a := <-un; a.Address != "aa:bb" || a.Name != "Dev" || len(a.ManufacturerData) != 3 {
 		t.Errorf("unexpected unmatched advertisement: %+v", a)
 	}
 
 	ch, unsub := m.Subscribe("aa:bb")
-	m.Handle(raw("aa:bb", "", 0x10))
+	handle(m, raw("aa:bb", "", 0x10))
 	if len(un) != 0 {
 		t.Error("matched advertisement delivered to Unmatched")
 	}
 	recv(t, ch)
 
 	unsub()
-	m.Handle(raw("aa:bb", "", 0x10))
+	handle(m, raw("aa:bb", "", 0x10))
 	if len(un) != 1 {
 		t.Error("expected advertisement in Unmatched after unsubscribe")
 	}
@@ -137,10 +146,11 @@ func TestSlowSubscriberDrops(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(m.Close)
 	ch, unsub := m.Subscribe("aa:bb")
 	defer unsub()
 	for i := 0; i < 5; i++ {
-		m.Handle(raw("aa:bb", "", 0x10))
+		handle(m, raw("aa:bb", "", 0x10))
 	}
 	if len(ch) != 2 {
 		t.Errorf("expected 2 buffered advertisements, got %d", len(ch))
@@ -155,7 +165,7 @@ func TestUnsubscribeIdempotentAndCloses(t *testing.T) {
 	if _, ok := <-ch; ok {
 		t.Error("channel not closed")
 	}
-	m.Handle(raw("aa:bb", "", 0x10))
+	handle(m, raw("aa:bb", "", 0x10))
 }
 
 func TestClose(t *testing.T) {
@@ -172,7 +182,7 @@ func TestClose(t *testing.T) {
 	}
 	unsub()
 	unsubUn()
-	m.Handle(raw("aa:bb", "", 0x10))
+	handle(m, raw("aa:bb", "", 0x10))
 
 	late, _ := m.Subscribe("aa:bb")
 	if _, ok := <-late; ok {
