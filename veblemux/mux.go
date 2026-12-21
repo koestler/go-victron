@@ -18,13 +18,6 @@ var ErrInvalidConfig = errors.New("invalid veblemux config")
 
 const DefaultBufferSize = 16
 
-type RawAdvertisement struct {
-	Address          string // e.g. "e6:75:a3:1e:a8:72"
-	Name             string // local name, may be empty (only present in some packets / scan responses)
-	RSSI             int
-	ManufacturerData []byte // raw, INCLUDING the 2-byte little-endian company id
-}
-
 type Config struct {
 	BufferSize  int          // per Subscribe / Unmatched channel, must be > 0. Default: DefaultBufferSize
 	DebugLogger velog.Logger // optional: nil (default) = no debug output
@@ -40,7 +33,7 @@ type Mux struct {
 	cfg    Config
 	logger velog.Logger
 
-	handleChannel      chan RawAdvertisement
+	handleChannel      chan veble.Advertisement
 	subscribeChannel   chan subscribeRequest
 	unsubscribeChannel chan unsubscribeRequest
 	closeChannel       chan struct{}
@@ -49,22 +42,22 @@ type Mux struct {
 
 // state is only accessed by run.
 type state struct {
-	subscriptions map[string][]chan veble.Advertisement // key: normalized address
-	unmatched     []chan RawAdvertisement
+	subscriptions map[string][]chan veble.DedupAdvertisement // key: normalized address
+	unmatched     []chan veble.DedupAdvertisement
 	names         map[string]string // last non-empty local name per normalized address
 }
 
 // subscribeRequest has exactly one of ch / unmatchedCh set.
 type subscribeRequest struct {
 	address     string // normalized
-	ch          chan veble.Advertisement
-	unmatchedCh chan RawAdvertisement
+	ch          chan veble.DedupAdvertisement
+	unmatchedCh chan veble.DedupAdvertisement
 }
 
 type unsubscribeRequest struct {
 	address     string // normalized
-	ch          chan veble.Advertisement
-	unmatchedCh chan RawAdvertisement
+	ch          chan veble.DedupAdvertisement
+	unmatchedCh chan veble.DedupAdvertisement
 	processed   chan struct{} // closed by run once the channel is removed and closed
 }
 
@@ -80,7 +73,7 @@ func New(cfg Config) (*Mux, error) {
 		cfg:    cfg,
 		logger: logger,
 
-		handleChannel:      make(chan RawAdvertisement),
+		handleChannel:      make(chan veble.Advertisement),
 		subscribeChannel:   make(chan subscribeRequest),
 		unsubscribeChannel: make(chan unsubscribeRequest),
 		closeChannel:       make(chan struct{}),
@@ -94,7 +87,7 @@ func (m *Mux) run() {
 	defer close(m.done)
 
 	st := state{
-		subscriptions: make(map[string][]chan veble.Advertisement),
+		subscriptions: make(map[string][]chan veble.DedupAdvertisement),
 		names:         make(map[string]string),
 	}
 
@@ -145,7 +138,7 @@ func removeSubscription(st *state, req unsubscribeRequest) {
 	close(req.ch)
 }
 
-func (m *Mux) route(st *state, a RawAdvertisement) {
+func (m *Mux) route(st *state, a veble.Advertisement) {
 	if len(a.ManufacturerData) < 2 || binary.LittleEndian.Uint16(a.ManufacturerData) != veconst.BleManufacturerId {
 		return
 	}
@@ -158,11 +151,13 @@ func (m *Mux) route(st *state, a RawAdvertisement) {
 		a.Name = st.names[key]
 	}
 
+	adv := veble.DedupAdvertisement{Advertisement: a}
+
 	subs := st.subscriptions[key]
 	if len(subs) == 0 {
 		for _, ch := range st.unmatched {
 			select {
-			case ch <- a:
+			case ch <- adv:
 			default:
 				m.logger.Printf("veblemux: unmatched subscriber too slow, dropping advertisement of %s", a.Address)
 			}
@@ -170,12 +165,6 @@ func (m *Mux) route(st *state, a RawAdvertisement) {
 		return
 	}
 
-	adv := veble.Advertisement{
-		ManufacturerData: a.ManufacturerData[2:],
-		RSSI:             a.RSSI,
-		Address:          a.Address,
-		Name:             a.Name,
-	}
 	for _, ch := range subs {
 		select {
 		case ch <- adv:
@@ -191,10 +180,10 @@ func normalizeAddress(address string) string {
 }
 
 // Handle is called from the consumer's scan callback (may be called concurrently).
-// It keeps only Victron manufacturer data, strips the company id, remembers the last non-empty local name per address
+// It keeps only Victron manufacturer data (the company id stays in ManufacturerData), remembers the last non-empty local name per address
 // (display only, never used for routing) and routes the advertisement to the subscribers of its address,
 // or to Unmatched if there are none. It is ignored after Close.
-func (m *Mux) Handle(a RawAdvertisement) {
+func (m *Mux) Handle(a veble.Advertisement) {
 	select {
 	case m.handleChannel <- a:
 	case <-m.done:
@@ -204,9 +193,9 @@ func (m *Mux) Handle(a RawAdvertisement) {
 // Subscribe returns a channel receiving advertisements of the device with the given address.
 // Addresses are compared case-insensitively, ignoring ':' and '-'. unsubscribe removes and closes the channel;
 // it is idempotent. On a closed Mux the returned channel is already closed.
-func (m *Mux) Subscribe(address string) (ch <-chan veble.Advertisement, unsubscribe func()) {
+func (m *Mux) Subscribe(address string) (ch <-chan veble.DedupAdvertisement, unsubscribe func()) {
 	key := normalizeAddress(address)
-	c := make(chan veble.Advertisement, m.cfg.BufferSize)
+	c := make(chan veble.DedupAdvertisement, m.cfg.BufferSize)
 
 	select {
 	case m.subscribeChannel <- subscribeRequest{address: key, ch: c}:
@@ -222,8 +211,8 @@ func (m *Mux) Subscribe(address string) (ch <-chan veble.Advertisement, unsubscr
 
 // Unmatched returns a channel receiving all Victron advertisements not matched by any subscriber
 // (for discovery), including address and name. On a closed Mux the returned channel is already closed.
-func (m *Mux) Unmatched() (ch <-chan RawAdvertisement, unsubscribe func()) {
-	c := make(chan RawAdvertisement, m.cfg.BufferSize)
+func (m *Mux) Unmatched() (ch <-chan veble.DedupAdvertisement, unsubscribe func()) {
+	c := make(chan veble.DedupAdvertisement, m.cfg.BufferSize)
 
 	select {
 	case m.subscribeChannel <- subscribeRequest{unmatchedCh: c}:
