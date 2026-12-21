@@ -105,7 +105,7 @@ func (d *VedirectDevice) forgetOnError(err *error) {
 // identify reads the device id (preceded by a ping if withPing) and checks it against the known product.
 func (d *VedirectDevice) identify(ctx context.Context, withPing bool) (veproduct.Product, error) {
 	if withPing {
-		if err := d.vd.Ping(ctx); err != nil {
+		if _, err := d.vd.Ping(ctx); err != nil {
 			return 0, classifyIdentifyError(ctx, fmt.Errorf("ping failed: %w", err))
 		}
 	}

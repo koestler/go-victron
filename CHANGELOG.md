@@ -13,6 +13,7 @@
 - **BREAKING**: `vedirectapi.FileLogger` moved to `vedirect.FileLogger` and implements `velog.Logger`.
 - **BREAKING**: `velog.NoOppLogger` renamed to `velog.NoOpLogger`.
 - also retry GetDeviceId (same as VeCommandGet)
+- **BREAKING**: `vedirect.Vedirect.Ping` now returns `(PingResponse, error)` with the decoded firmware version and type (new `PingResponse` and `FirmwareType`).
 
 ## 0.6.0
 - **BREAKING**: `vedirect` commands (`VeCommand`, `VeCommandGet`, `Ping`, `GetDeviceId`, `Get{Uint,Int}[NA]`, `GetString`)

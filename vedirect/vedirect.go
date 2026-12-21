@@ -73,11 +73,12 @@ func (vd *Vedirect) resetIoLogBuffers() {
 }
 
 // Ping sends a ping command to the device and waits for a response.
-func (vd *Vedirect) Ping(ctx context.Context) (err error) {
+// It returns the decoded firmware version and type.
+func (vd *Vedirect) Ping(ctx context.Context) (resp PingResponse, err error) {
 	if vd.cfg.DebugLogger != nil {
 		vd.debugPrintf("Ping() begin")
 		defer func() {
-			vd.debugPrintf("Ping end err=%v", err)
+			vd.debugPrintf("Ping end resp=%v err=%v", resp, err)
 		}()
 	}
 
@@ -89,7 +90,9 @@ func (vd *Vedirect) Ping(ctx context.Context) (err error) {
 	// the response consists of the 16 bit firmware version
 	if len(values) != 2 {
 		err = fmt.Errorf("%w: unexpected ping response length, len(values)=%d", ErrProtocol, len(values))
+		return
 	}
+	resp = PingResponse(binary.LittleEndian.Uint16(values))
 	return
 }
 

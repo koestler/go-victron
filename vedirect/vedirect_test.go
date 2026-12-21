@@ -43,8 +43,10 @@ func TestVedirect(t *testing.T) {
 	ctx := t.Context()
 
 	// Ping()
-	if err := vd.Ping(ctx); err != nil {
+	if p, err := vd.Ping(ctx); err != nil {
 		t.Errorf("cannot ping: %v", err)
+	} else if p.Type() != vedirect.FirmwareApplication || p.Version() != "1.16" || p != 0x4116 {
+		t.Errorf("unexpected ping response: %v (raw 0x%x)", p, uint16(p))
 	}
 
 	// GetUInt out of docs (Battery Maximum Current)
