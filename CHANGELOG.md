@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.7.0
+- **BREAKING**: `vedirect.Logger` (`Println`) removed in favour of `velog.Logger` (`Printf`); `vedirect.Config` uses it.
+- **BREAKING**: `vedirectapi.FileLogger` moved to `vedirect.FileLogger` and implements `velog.Logger`.
 - **BREAKING**: `velog.NoOppLogger` renamed to `velog.NoOpLogger`.
 - also retry GetDeviceId (same as VeCommandGet)
 

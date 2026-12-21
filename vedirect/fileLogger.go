@@ -1,4 +1,4 @@
-package vedirectapi
+package vedirect
 
 import (
 	"bufio"
@@ -7,7 +7,7 @@ import (
 	"sync"
 )
 
-// FileLogger implements the vedirect.Logger interface and simply writes all log lines to a file.
+// FileLogger implements the velog.Logger interface and simply writes all log lines to a file.
 // Usage:
 //
 //	logger, err := NewFileLogger("io.log")
@@ -31,9 +31,9 @@ func NewFileLogger(path string) (*FileLogger, error) {
 	return &FileLogger{f: f, w: w}, nil
 }
 
-// Println writes the given values to the log file.
-func (l *FileLogger) Println(v ...any) {
-	line := fmt.Sprintln(v...) // format outside the lock
+// Printf writes the formatted line to the log file. A trailing newline is added.
+func (l *FileLogger) Printf(format string, a ...any) {
+	line := fmt.Sprintf(format, a...) + "\n" // format outside the lock
 
 	l.mu.Lock()
 	defer l.mu.Unlock()

@@ -18,7 +18,7 @@ func (vd *Vedirect) debugPrintf(format string, v ...interface{}) {
 	s := fmt.Sprintf(format, v...)
 	s = strings.ReplaceAll(s, "\n", "\\n")
 
-	vd.cfg.DebugLogger.Println(strings.Repeat("  ", vd.logDebugIndent), s)
+	vd.cfg.DebugLogger.Printf("%s%s", strings.Repeat("  ", vd.logDebugIndent), s)
 
 	if vd.logDebugIndent < 64 && strings.Contains(format, " begin") {
 		vd.logDebugIndent += 1
@@ -29,10 +29,10 @@ func (vd *Vedirect) ioLoggerLineEnd(commentFormat string, commentParams ...any) 
 	if vd.cfg.IoLogger == nil {
 		return
 	}
-	vd.cfg.IoLogger.Println(fmt.Sprintf("%q: %q, // %s",
+	vd.cfg.IoLogger.Printf("%q: %q, // %s",
 		vd.logIoTxBuff,
 		vd.logIoRxBuff,
 		fmt.Sprintf(commentFormat, commentParams...),
-	))
+	)
 	vd.resetIoLogBuffers()
 }

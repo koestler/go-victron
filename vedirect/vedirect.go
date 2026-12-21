@@ -13,6 +13,8 @@ import (
 	"fmt"
 	"io"
 	"time"
+
+	"github.com/koestler/go-victron/velog"
 )
 
 const BaudRate = 19200
@@ -27,15 +29,10 @@ type IOPort interface {
 	Flush() error
 }
 
-// Logger is the interface for a logger. It is implemented by e.g. log.Logger.
-type Logger interface {
-	Println(v ...any)
-}
-
 // Config is the configuration for a Vedirect instance. The empty configuration is valid and can be used as a default.
 type Config struct {
-	DebugLogger Logger // optional: a logger for debug output; if nil, no debug output is written
-	IoLogger    Logger // optional: a logger for all io operations; if nil, no io output is written
+	DebugLogger velog.Logger // optional: a logger for debug output; if nil, no debug output is written
+	IoLogger    velog.Logger // optional: a logger for all io operations; if nil, no io output is written
 }
 
 // Vedirect is the main struct for the VE.Direct serial protocol driver.
