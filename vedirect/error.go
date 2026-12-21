@@ -13,6 +13,10 @@ var (
 	ErrUnknownFlag      = errors.New("device responded with an unknown flag")
 	ErrProtocol         = errors.New("malformed VE.Direct response")
 	ErrCommandTimeout   = errors.New("VE.Direct Command timed out")
+
+	// ErrInvalidRegisterData is returned if a successfully received register value cannot be decoded (e.g. unsupported
+	// integer length). It wraps ErrProtocol but, unlike other protocol errors, retrying the command cannot fix it.
+	ErrInvalidRegisterData = fmt.Errorf("%w: invalid register data", ErrProtocol)
 )
 
 func responseError(flag VeResponseFlag) error {

@@ -1,6 +1,9 @@
 package vedirect
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 func TestLittleEndianBytesToUint(t *testing.T) {
 	var tests = []struct {
@@ -109,6 +112,8 @@ func TestValidateUintLength(t *testing.T) {
 		default:
 			if err == nil {
 				t.Errorf("length=%d: expected error", n)
+			} else if !errors.Is(err, ErrInvalidRegisterData) || !errors.Is(err, ErrProtocol) {
+				t.Errorf("length=%d: expected ErrInvalidRegisterData wrapping ErrProtocol, got %v", n, err)
 			}
 		}
 	}

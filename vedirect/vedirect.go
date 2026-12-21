@@ -35,6 +35,11 @@ type Config struct {
 	IoLogger    velog.Logger // optional: a logger for all io operations; if nil, no io output is written
 }
 
+// DefaultConfig returns the empty configuration: no debug and no io output.
+func DefaultConfig() Config {
+	return Config{}
+}
+
 // Vedirect is the main struct for the VE.Direct serial protocol driver.
 // There should be one instance per physical device.
 type Vedirect struct {
@@ -83,7 +88,7 @@ func (vd *Vedirect) Ping(ctx context.Context) (err error) {
 
 	// the response consists of the 16 bit firmware version
 	if len(values) != 2 {
-		err = fmt.Errorf("unexpected ping response length, len(values)=%d", len(values))
+		err = fmt.Errorf("%w: unexpected ping response length, len(values)=%d", ErrProtocol, len(values))
 	}
 	return
 }

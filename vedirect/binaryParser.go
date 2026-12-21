@@ -42,11 +42,11 @@ func littleEndianBytesToInt(input []byte) (res int64, err error) {
 		err = binary.Read(buf, binary.LittleEndian, &v)
 		res = v
 	default:
-		return 0, fmt.Errorf("vecommand: littleEndianBytesToInt: unhandled length=%v, input=%x", length, input)
+		return 0, fmt.Errorf("%w: unhandled integer length=%d, input=%x", ErrInvalidRegisterData, length, input)
 	}
 
 	if err != nil {
-		return 0, fmt.Errorf("vecommand: littleEndianBytesToInt: binary.Read failed: %w", err)
+		return 0, fmt.Errorf("%w: binary.Read failed: %w", ErrInvalidRegisterData, err)
 	}
 
 	return
@@ -89,5 +89,5 @@ func validateUintLength(raw []byte) error {
 	case 1, 2, 3, 4, 8:
 		return nil
 	}
-	return fmt.Errorf("unsupported unsigned integer length=%d, raw=%x", len(raw), raw)
+	return fmt.Errorf("%w: unsupported unsigned integer length=%d, raw=%x", ErrInvalidRegisterData, len(raw), raw)
 }

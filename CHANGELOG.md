@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.7.0
+- vedirect: new `ErrInvalidRegisterData` (wraps `ErrProtocol`) for undecodable register values; the `Ping` length check wraps `ErrProtocol`; new `DefaultConfig()`.
 - **BREAKING**: `vedirect.Logger` (`Println`) removed in favour of `velog.Logger` (`Printf`); `vedirect.Config` uses it.
 - **BREAKING**: `vedirectapi.FileLogger` moved to `vedirect.FileLogger` and implements `velog.Logger`.
 - **BREAKING**: `velog.NoOppLogger` renamed to `velog.NoOpLogger`.
