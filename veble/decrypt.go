@@ -20,7 +20,7 @@ var ErrInvalidEncryptionKey = errors.New("invalid encryption key")
 var ErrEncryptionKeyMismatch = errors.New("encryption key does not match the key used by the sender")
 
 // DecryptFrame decrypts the given EncryptedFrame using the provided encryption key and returns a DecryptedFrame.
-// l is a logger that logs debug information including key bytes, IV, and decrypted bytes. Pass NoOppLogger{} to disable logging.
+// l is a logger that logs debug information including key bytes, IV, and decrypted bytes. Pass NoOpLogger{} to disable logging.
 func DecryptFrame(ef EncryptedFrame, encryptionKey []byte, l velog.Logger) (df DecryptedFrame, error error) {
 	l.Printf("decrypt frame len=%d, encryptedBytes=%x", len(ef.EncryptedBytes), ef.EncryptedBytes)
 

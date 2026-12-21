@@ -25,7 +25,7 @@ var ErrInvalidPrefix = errors.New("invalid prefix, expected a product advertisem
 const prefixProductAdvertisement = 0x10
 
 // DecodeFrame decodes the given raw bytes into an EncryptedFrame. It expects the raw bytes to be in the format of a Victron product advertisement.
-// l is a logger that logs debug information including the decoded fields. Pass NoOppLogger{} to disable logging.
+// l is a logger that logs debug information including the decoded fields. Pass NoOpLogger{} to disable logging.
 func DecodeFrame(rawBytes []byte, l velog.Logger) (ef EncryptedFrame, error error) {
 	l.Printf("decode frame len=%d, rawBytes=%x", len(rawBytes), rawBytes)
 

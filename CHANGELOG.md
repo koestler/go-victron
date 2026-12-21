@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.7.0
+- **BREAKING**: `velog.NoOppLogger` renamed to `velog.NoOpLogger`.
 - also retry GetDeviceId (same as VeCommandGet)
 
 ## 0.6.0

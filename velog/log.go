@@ -10,9 +10,9 @@ type Logger interface {
 	Printf(format string, a ...any)
 }
 
-type NoOppLogger struct{}
+type NoOpLogger struct{}
 
-func (NoOppLogger) Printf(string, ...any) {}
+func (NoOpLogger) Printf(string, ...any) {}
 
 type DefaultLogger struct {
 	Prefix string
