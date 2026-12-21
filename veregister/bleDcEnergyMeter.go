@@ -1,0 +1,100 @@
+package veregister
+
+import "github.com/koestler/go-victron/veconst"
+
+// AppendBleDcEnergyMeter appends the registers of the BLE DC energy meter record.
+// Names, units and categories are aligned to the VE.Direct registers of the same quantity.
+func AppendBleDcEnergyMeter(rl *RegisterList) {
+	rl.AppendNumberRegisterStruct(
+		newNumberRegisterStruct(
+			"Essential",
+			"CurrentHighRes",
+			"Current",
+			1,
+			0,
+			false,
+			false,
+			true,
+			1,
+			0,
+			"A",
+		),
+		newNumberRegisterStruct(
+			"Essential",
+			"MainVoltage",
+			"Main voltage",
+			2,
+			0,
+			false,
+			false,
+			true,
+			1,
+			0,
+			"V",
+		),
+		newNumberRegisterStruct(
+			"Essential",
+			"BatteryTemperature",
+			"Battery temperature",
+			4,
+			0,
+			false,
+			false,
+			false,
+			1,
+			-273.15,
+			"°C",
+		),
+		newNumberRegisterStruct(
+			"Monitor",
+			"AuxVoltage",
+			"Aux (starter) voltage",
+			100,
+			0,
+			false,
+			false,
+			true,
+			1,
+			0,
+			"V",
+		),
+		newNumberRegisterStruct(
+			"Monitor",
+			"BmvMonitorMode",
+			"BMV monitor mode",
+			109,
+			0,
+			false,
+			false,
+			false,
+			1,
+			0,
+			"",
+		),
+		newNumberRegisterStruct(
+			"Monitor",
+			"AlarmReason",
+			"Alarm reason",
+			107,
+			0,
+			false,
+			false,
+			false,
+			1,
+			0,
+			"",
+		),
+	)
+	rl.AppendEnumRegisterStruct(
+		newEnumRegisterStruct(
+			"Monitor",
+			"AuxMode",
+			"Aux mode",
+			108,
+			0,
+			false,
+			false,
+			veconst.DcEnergyMeterAuxModeFactory,
+		),
+	)
+}

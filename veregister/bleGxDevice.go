@@ -1,0 +1,73 @@
+package veregister
+
+// AppendBleGxDevice appends the registers of the BLE GX device record.
+// Names, units and categories are aligned to the VE.Direct registers of the same quantity.
+func AppendBleGxDevice(rl *RegisterList) {
+	rl.AppendNumberRegisterStruct(
+		newNumberRegisterStruct(
+			"Essential",
+			"Power",
+			"Power",
+			0,
+			0,
+			false,
+			false,
+			true,
+			1,
+			0,
+			"W",
+		),
+		newNumberRegisterStruct(
+			"Essential",
+			"MainVoltage",
+			"Main voltage",
+			2,
+			0,
+			false,
+			false,
+			true,
+			1,
+			0,
+			"V",
+		),
+		newNumberRegisterStruct(
+			"Essential",
+			"SOC",
+			"State of charge",
+			3,
+			0,
+			false,
+			false,
+			false,
+			1,
+			0,
+			"%",
+		),
+		newNumberRegisterStruct(
+			"Essential",
+			"PanelPower",
+			"Panel power",
+			5,
+			0,
+			false,
+			false,
+			false,
+			1,
+			0,
+			"W",
+		),
+		newNumberRegisterStruct(
+			"Essential",
+			"DcPower",
+			"DC power",
+			6,
+			0,
+			false,
+			false,
+			true,
+			1,
+			0,
+			"W",
+		),
+	)
+}

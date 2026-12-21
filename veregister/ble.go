@@ -22,6 +22,28 @@ func GetBleRegisterListByRecordType(recordType veconst.BleRecordType) (rl Regist
 		AppendBleSolarCharger(&rl)
 	case veconst.BleBatteryMonitor:
 		AppendBleBatteryMonitor(&rl)
+	case veconst.BleInverter:
+		AppendBleInverter(&rl)
+	case veconst.BleDCDCConverter:
+		AppendBleDcDcConverter(&rl)
+	case veconst.BleSmartLithium:
+		AppendBleSmartLithium(&rl)
+	case veconst.BleInverterRS:
+		AppendBleInverterRs(&rl)
+	case veconst.BleGXDevice:
+		AppendBleGxDevice(&rl)
+	case veconst.BleACCharger:
+		AppendBleAcCharger(&rl)
+	case veconst.BleSmartBatteryProtect:
+		AppendBleSmartBatteryProtect(&rl)
+	case veconst.BleLynxSmartBMS:
+		AppendBleLynxSmartBms(&rl)
+	case veconst.BleMultiRS:
+		AppendBleMultiRs(&rl)
+	case veconst.BleVEBus:
+		AppendBleVeBus(&rl)
+	case veconst.BleDCEnergyMeter:
+		AppendBleDcEnergyMeter(&rl)
 	default:
 		return rl, fmt.Errorf("%w: 0x%02x", ErrUnsupportedRecordType, uint8(recordType))
 	}

@@ -66,6 +66,22 @@ func TestGetBleRegisterListByRecordType(t *testing.T) {
 		})
 	})
 
+	t.Run("all record types have a register list with unique names", func(t *testing.T) {
+		for rt := veconst.BleTestRecord; rt <= veconst.BleDCEnergyMeter; rt++ {
+			rl, err := GetBleRegisterListByRecordType(rt)
+			if err != nil {
+				t.Fatalf("record type 0x%02x: %v", uint8(rt), err)
+			}
+			seen := map[string]struct{}{}
+			for _, r := range rl.GetRegisters() {
+				if _, ok := seen[r.Name()]; ok {
+					t.Errorf("record type 0x%02x: duplicate register %s", uint8(rt), r.Name())
+				}
+				seen[r.Name()] = struct{}{}
+			}
+		}
+	})
+
 	t.Run("unsupported record type", func(t *testing.T) {
 		if _, err := GetBleRegisterListByRecordType(veconst.BleRecordType(0xff)); !errors.Is(err, ErrUnsupportedRecordType) {
 			t.Errorf("expected ErrUnsupportedRecordType, got %v", err)
