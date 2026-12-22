@@ -30,6 +30,10 @@ const BaudRate = 19200
 // DataBits is the number of data bits for VE.Direct communication.
 const DataBits = 8
 
+// ReadTimeout is the recommended read timeout of the serial port. It must stay below the internal command
+// timeout so that a silent device is detected by the port before a command times out.
+const ReadTimeout = 200 * time.Millisecond
+
 // IOPort is the interface for the underlying serial port.
 // Every operation must return in finite time, even if the device is unresponsive
 // or disconnected. The implementation is responsible for enforcing timeouts on
