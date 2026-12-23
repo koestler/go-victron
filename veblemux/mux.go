@@ -20,7 +20,7 @@ var ErrInvalidConfig = errors.New("invalid veblemux config")
 
 const (
 	DefaultBufferSize           = 16
-	DefaultDeduplicationTimeout = 100 * time.Millisecond
+	DefaultDeduplicationTimeout = 2 * time.Second
 )
 
 type Config struct {
