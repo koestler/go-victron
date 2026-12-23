@@ -26,7 +26,7 @@ type Inverter struct {
 }
 
 func DecodeInverter(inp []byte) (ret Inverter, err error) {
-	if len(inp) < 11 {
+	if len(inp) < minLen(82) {
 		err = ErrInputTooShort
 		return
 	}

@@ -29,7 +29,7 @@ type SolarCharger struct {
 }
 
 func DecodeSolarCharger(inp []byte) (ret SolarCharger, err error) {
-	if len(inp) < 12 {
+	if len(inp) < minLen(89) {
 		err = ErrInputTooShort
 		return
 	}

@@ -34,7 +34,7 @@ type SmartBatteryProtect struct {
 }
 
 func DecodeSmartBatteryProtect(inp []byte) (ret SmartBatteryProtect, err error) {
-	if len(inp) < 15 {
+	if len(inp) < minLen(120) {
 		err = ErrInputTooShort
 		return
 	}

@@ -64,14 +64,6 @@ func DecodeSmartLithium(inp []byte) (ret SmartLithium, err error) {
 	return
 }
 
-// decodeCellVoltage decodes a 7 bit cell voltage: 0x00 means <= 2.60V, 0x7E means >= 3.86V, 0x7F is not available.
-func decodeCellVoltage(inp []byte, start int) float64 {
-	if v := readBits(inp, start, 7); v != 0x7F {
-		return float64(v)/100 + 2.6
-	}
-	return math.NaN()
-}
-
 func (r SmartLithium) String() string {
 	return fmt.Sprintf(
 		`BmvFlags		= %v
@@ -102,4 +94,12 @@ BatteryTemperature	= %v
 		r.BalancerStatus,
 		r.BatteryTemperature,
 	)
+}
+
+// decodeCellVoltage decodes a 7 bit cell voltage: 0x00 means <= 2.60V, 0x7E means >= 3.86V, 0x7F is not available.
+func decodeCellVoltage(inp []byte, start int) float64 {
+	if v := readBits(inp, start, 7); v != 0x7F {
+		return float64(v)/100 + 2.6
+	}
+	return math.NaN()
 }

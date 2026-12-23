@@ -24,7 +24,7 @@ type DcDcConverter struct {
 }
 
 func DecodeDcDcConverter(inp []byte) (ret DcDcConverter, err error) {
-	if len(inp) < 10 {
+	if len(inp) < minLen(80) {
 		err = ErrInputTooShort
 		return
 	}
