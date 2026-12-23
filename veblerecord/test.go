@@ -15,7 +15,7 @@ type Test struct {
 	Temperature float64 `Description:"Temperature" Unit:"°C"`
 }
 
-func DecodeTestRecord(inp []byte) (ret Test, err error) {
+func DecodeTest(inp []byte) (ret Test, err error) {
 	if len(inp) < minLen(37) {
 		err = ErrInputTooShort
 		return

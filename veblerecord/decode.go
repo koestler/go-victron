@@ -12,7 +12,7 @@ var ErrUnsupportedRecordType = errors.New("unsupported record type")
 func Decode(recordType veconst.BleRecordType, decryptedBytes []byte) (any, error) {
 	switch recordType {
 	case veconst.BleTestRecord:
-		return DecodeTestRecord(decryptedBytes)
+		return DecodeTest(decryptedBytes)
 	case veconst.BleSolarCharger:
 		return DecodeSolarCharger(decryptedBytes)
 	case veconst.BleBatteryMonitor:

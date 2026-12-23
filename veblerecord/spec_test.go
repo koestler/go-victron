@@ -56,7 +56,7 @@ func TestDecodeTooShort(t *testing.T) {
 		"dcEnergy":  func(b []byte) error { _, e := DecodeDcEnergyMeter(b); return e },
 		"bmv":       func(b []byte) error { _, e := DecodeBatteryMonitor(b); return e },
 		"sbp":       func(b []byte) error { _, e := DecodeSmartBatteryProtect(b); return e },
-		"test":      func(b []byte) error { _, e := DecodeTestRecord(b); return e },
+		"test":      func(b []byte) error { _, e := DecodeTest(b); return e },
 	}
 	for name, d := range decoders {
 		for n := 0; n < 20; n++ {
