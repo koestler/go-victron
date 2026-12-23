@@ -66,12 +66,12 @@ func DecodeInverter(inp []byte) (ret Inverter, err error) {
 
 func (r Inverter) String() string {
 	return fmt.Sprintf(
-		`DeviceState		= %v
-AlarmReason		= %v
-BatteryVoltage	= %.2f V
-AcApparentPower	= %.0f VA
-AcVoltage		= %.2f V
-AcCurrent		= %.1f A
+		`DeviceState     = %v
+AlarmReason     = %v
+BatteryVoltage  = %.2f V
+AcApparentPower = %.0f VA
+AcVoltage       = %.2f V
+AcCurrent       = %.1f A
 `,
 		r.DeviceState,
 		r.AlarmReason,

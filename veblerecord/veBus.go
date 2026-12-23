@@ -53,16 +53,16 @@ func DecodeVeBus(inp []byte) (ret VeBus, err error) {
 
 func (r VeBus) String() string {
 	return fmt.Sprintf(
-		`DeviceState		= %v
-VeBusError		= %v
-BatteryCurrent	= %.1f A
-BatteryVoltage	= %.2f V
-ActiveAcIn		= %v
-ActiveAcInPower	= %.0f W
-AcOutPower		= %.0f W
-Alarm			= %v
-Temperature		= %.0f °C
-SOC				= %.0f %%
+		`DeviceState     = %v
+VeBusError      = %v
+BatteryCurrent  = %.1f A
+BatteryVoltage  = %.2f V
+ActiveAcIn      = %v
+ActiveAcInPower = %.0f W
+AcOutPower      = %.0f W
+Alarm           = %v
+Temperature     = %.0f °C
+SOC             = %.0f %%
 `,
 		r.DeviceState,
 		r.VeBusError,

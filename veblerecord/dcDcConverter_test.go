@@ -58,11 +58,11 @@ func TestDcDcConverterRecordString(t *testing.T) {
 	}
 
 	expected := `
-DeviceState		= Not charging
-ChargerError	= No error
-InputVoltage	= 3.50 V
-OutputVoltage	= 4.50 V
-OffReason		= 5
+DeviceState   = Not charging
+ChargerError  = No error
+InputVoltage  = 3.50 V
+OutputVoltage = 4.50 V
+OffReason     = 5
 `
 
 	if got := r.String(); "\n"+got != expected {

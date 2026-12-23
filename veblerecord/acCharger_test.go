@@ -15,16 +15,16 @@ func TestAcChargerRecordString(t *testing.T) {
 	}
 
 	expected := `
-DeviceState		= Not charging
-ChargerError	= No error
-BatteryVoltage1	= 3.50 V
-BatteryCurrent1	= 4.5 A
-BatteryVoltage2	= 5.50 V
-BatteryCurrent2	= 6.5 A
-BatteryVoltage3	= 7.50 V
-BatteryCurrent3	= 8.5 A
-Temperature		= 10 °C
-AcCurrent		= 10.5 A
+DeviceState     = Not charging
+ChargerError    = No error
+BatteryVoltage1 = 3.50 V
+BatteryCurrent1 = 4.5 A
+BatteryVoltage2 = 5.50 V
+BatteryCurrent2 = 6.5 A
+BatteryVoltage3 = 7.50 V
+BatteryCurrent3 = 8.5 A
+Temperature     = 10 °C
+AcCurrent       = 10.5 A
 `
 
 	if got := r.String(); "\n"+got != expected {

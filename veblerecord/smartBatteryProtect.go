@@ -62,14 +62,14 @@ func DecodeSmartBatteryProtect(inp []byte) (ret SmartBatteryProtect, err error) 
 
 func (r SmartBatteryProtect) String() string {
 	return fmt.Sprintf(
-		`DeviceState		= %v
-OutputState		= %v
-ErrorCode		= %v
-AlarmReason		= %v
-WarningReason	= %v
-InputVoltage	= %.2f V
-OutputVoltage	= %.2f V
-OffReason		= %v
+		`DeviceState   = %v
+OutputState   = %v
+ErrorCode     = %v
+AlarmReason   = %v
+WarningReason = %v
+InputVoltage  = %.2f V
+OutputVoltage = %.2f V
+OffReason     = %v
 `,
 		r.DeviceState,
 		r.OutputState,

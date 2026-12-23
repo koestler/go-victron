@@ -59,13 +59,13 @@ func DecodeDcEnergyMeter(inp []byte) (ret DcEnergyMeter, err error) {
 
 func (r DcEnergyMeter) String() string {
 	return fmt.Sprintf(
-		`BmvMonitorMode	= %v
-BatteryVoltage	= %.2f V
-AlarmReason		= %v
-AuxVoltage		= %.2f V
-Temperature		= %.2f K
-AuxMode			= %v
-BatteryCurrent	= %.3f A
+		`BmvMonitorMode = %v
+BatteryVoltage = %.2f V
+AlarmReason    = %v
+AuxVoltage     = %.2f V
+Temperature    = %.2f K
+AuxMode        = %v
+BatteryCurrent = %.3f A
 `,
 		r.BmvMonitorMode,
 		r.BatteryVoltage,

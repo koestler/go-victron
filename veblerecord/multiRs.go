@@ -53,15 +53,15 @@ func DecodeMultiRs(inp []byte) (ret MultiRs, err error) {
 
 func (r MultiRs) String() string {
 	return fmt.Sprintf(
-		`DeviceState		= %v
-ChargerError	= %v
-BatteryCurrent	= %.1f A
-BatteryVoltage	= %.2f V
-ActiveAcIn		= %v
-ActiveAcInPower	= %.0f W
-AcOutPower		= %.0f W
-PvPower			= %.0f W
-YieldToday		= %.0f Wh
+		`DeviceState     = %v
+ChargerError    = %v
+BatteryCurrent  = %.1f A
+BatteryVoltage  = %.2f V
+ActiveAcIn      = %v
+ActiveAcInPower = %.0f W
+AcOutPower      = %.0f W
+PvPower         = %.0f W
+YieldToday      = %.0f Wh
 `,
 		r.DeviceState,
 		r.ChargerError,

@@ -56,16 +56,16 @@ func DecodeAcCharger(inp []byte) (ret AcCharger, err error) {
 
 func (r AcCharger) String() string {
 	return fmt.Sprintf(
-		`DeviceState		= %v
-ChargerError	= %v
-BatteryVoltage1	= %.2f V
-BatteryCurrent1	= %.1f A
-BatteryVoltage2	= %.2f V
-BatteryCurrent2	= %.1f A
-BatteryVoltage3	= %.2f V
-BatteryCurrent3	= %.1f A
-Temperature		= %.0f °C
-AcCurrent		= %.1f A
+		`DeviceState     = %v
+ChargerError    = %v
+BatteryVoltage1 = %.2f V
+BatteryCurrent1 = %.1f A
+BatteryVoltage2 = %.2f V
+BatteryCurrent2 = %.1f A
+BatteryVoltage3 = %.2f V
+BatteryCurrent3 = %.1f A
+Temperature     = %.0f °C
+AcCurrent       = %.1f A
 `,
 		r.DeviceState,
 		r.ChargerError,

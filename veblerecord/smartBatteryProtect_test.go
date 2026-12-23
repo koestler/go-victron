@@ -15,14 +15,14 @@ func TestSmartBatteryProtectRecordString(t *testing.T) {
 	}
 
 	expected := `
-DeviceState		= 1
-OutputState		= 2
-ErrorCode		= 3
-AlarmReason		= 4
-WarningReason	= 5
-InputVoltage	= 6.50 V
-OutputVoltage	= 7.50 V
-OffReason		= 8
+DeviceState   = 1
+OutputState   = 2
+ErrorCode     = 3
+AlarmReason   = 4
+WarningReason = 5
+InputVoltage  = 6.50 V
+OutputVoltage = 7.50 V
+OffReason     = 8
 `
 
 	if got := r.String(); "\n"+got != expected {

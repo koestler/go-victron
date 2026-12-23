@@ -86,13 +86,13 @@ func TestSolarChargerString(t *testing.T) {
 	}
 
 	expected := `
-DeviceState		= Not charging
-ChargerError	= No error
-BatteryVoltage	= 3.50 V
-BatteryCurrent	= 4.5 A
-YieldToday		= 6 Wh
-PvPower			= 6 W
-LoadCurrent		= 7.5 A
+DeviceState    = Not charging
+ChargerError   = No error
+BatteryVoltage = 3.50 V
+BatteryCurrent = 4.5 A
+YieldToday     = 6 Wh
+PvPower        = 6 W
+LoadCurrent    = 7.5 A
 `
 
 	if got := r.String(); "\n"+got != expected {

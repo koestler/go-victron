@@ -81,16 +81,16 @@ func DecodeBatteryMonitor(inp []byte) (ret BatteryMonitor, err error) {
 
 func (r BatteryMonitor) String() string {
 	return fmt.Sprintf(
-		`TTG				= %.0f s
-BatteryVoltage	= %.2f V
-AlarmReason		= %v
-AuxVoltage		= %.2f V
-MidVoltage		= %.2f V
-Temperature		= %.2f °C
-AuxMode			= %v
-BatteryCurrent	= %.3f A
-ConsumedAh		= %.1f Ah
-StateOfCharge	= %.1f %%
+		`TTG            = %.0f s
+BatteryVoltage = %.2f V
+AlarmReason    = %v
+AuxVoltage     = %.2f V
+MidVoltage     = %.2f V
+Temperature    = %.2f °C
+AuxMode        = %v
+BatteryCurrent = %.3f A
+ConsumedAh     = %.1f Ah
+StateOfCharge  = %.1f %%
 `,
 		r.TTG,
 		r.BatteryVoltage,

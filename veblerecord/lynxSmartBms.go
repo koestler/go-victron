@@ -62,15 +62,15 @@ func DecodeLynxSmartBms(inp []byte) (ret LynxSmartBms, err error) {
 
 func (r LynxSmartBms) String() string {
 	return fmt.Sprintf(
-		`Error			= %v
-TTG				= %.0f s
-BatteryVoltage	= %.2f V
-BatteryCurrent	= %.1f A
-IoStatus		= %v
-WarningsAlarms	= %v
-SOC				= %.1f %%
-ConsumedAh		= %.1f Ah
-Temperature		= %.0f °C
+		`Error          = %v
+TTG            = %.0f s
+BatteryVoltage = %.2f V
+BatteryCurrent = %.1f A
+IoStatus       = %v
+WarningsAlarms = %v
+SOC            = %.1f %%
+ConsumedAh     = %.1f Ah
+Temperature    = %.0f °C
 `,
 		r.Error,
 		r.TTG,

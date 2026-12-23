@@ -20,19 +20,19 @@ func TestSmartLithiumRecordString(t *testing.T) {
 	}
 
 	expected := `
-BmvFlags			= 1
-SmartLithiumError	= 2
-Cell1				= 3.50 V
-Cell2				= 4.50 V
-Cell3				= 5.50 V
-Cell4				= 6.50 V
-Cell5				= 7.50 V
-Cell6				= 8.50 V
-Cell7				= 9.50 V
-Cell8				= 10.50 V
-BatteryVoltage		= 11.50 V
-BalancerStatus		= 12
-BatteryTemperature	= 14 °C
+BmvFlags           = 1
+SmartLithiumError  = 2
+Cell1              = 3.50 V
+Cell2              = 4.50 V
+Cell3              = 5.50 V
+Cell4              = 6.50 V
+Cell5              = 7.50 V
+Cell6              = 8.50 V
+Cell7              = 9.50 V
+Cell8              = 10.50 V
+BatteryVoltage     = 11.50 V
+BalancerStatus     = 12
+BatteryTemperature = 14 °C
 `
 
 	if got := r.String(); "\n"+got != expected {

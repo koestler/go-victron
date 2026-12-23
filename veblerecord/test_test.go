@@ -9,8 +9,8 @@ func TestTestString(t *testing.T) {
 	}
 
 	expected := `
-Uptime		= 2 s
-Temperature	= 2 °C
+Uptime      = 2 s
+Temperature = 2 °C
 `
 
 	if got := r.String(); "\n"+got != expected {

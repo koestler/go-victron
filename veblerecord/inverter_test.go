@@ -11,12 +11,12 @@ func TestInverterRecordString(t *testing.T) {
 	}
 
 	expected := `
-DeviceState		= Off
-AlarmReason		= 0
-BatteryVoltage	= 3.50 V
-AcApparentPower	= 4 VA
-AcVoltage		= 5.50 V
-AcCurrent		= 6.5 A
+DeviceState     = Off
+AlarmReason     = 0
+BatteryVoltage  = 3.50 V
+AcApparentPower = 4 VA
+AcVoltage       = 5.50 V
+AcCurrent       = 6.5 A
 `
 
 	if got := r.String(); "\n"+got != expected {

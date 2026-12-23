@@ -52,11 +52,11 @@ func DecodeDcDcConverter(inp []byte) (ret DcDcConverter, err error) {
 
 func (r DcDcConverter) String() string {
 	return fmt.Sprintf(
-		`DeviceState		= %v
-ChargerError	= %v
-InputVoltage	= %.2f V
-OutputVoltage	= %.2f V
-OffReason		= %v
+		`DeviceState   = %v
+ChargerError  = %v
+InputVoltage  = %.2f V
+OutputVoltage = %.2f V
+OffReason     = %v
 `,
 		r.DeviceState,
 		r.ChargerError,

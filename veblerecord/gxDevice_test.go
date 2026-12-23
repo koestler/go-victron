@@ -12,11 +12,11 @@ func TestGxDeviceRecordString(t *testing.T) {
 	}
 
 	expected := `
-BatteryVoltage	= 1.50 V
-PvPower			= 2 W
-SOC				= 4 %
-BatteryPower	= 4 W
-DcPower			= 6 W
+BatteryVoltage = 1.50 V
+PvPower        = 2 W
+SOC            = 4 %
+BatteryPower   = 4 W
+DcPower        = 6 W
 `
 
 	if got := r.String(); "\n"+got != expected {
