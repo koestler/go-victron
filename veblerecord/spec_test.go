@@ -19,7 +19,7 @@ func newBuilder(nBytes int) builder {
 }
 
 func (b builder) set(start, n int, v uint64) builder {
-	for i := 0; i < n; i++ {
+	for i := range n {
 		bit := start + i
 		if v>>i&1 == 1 {
 			b[bit/8] |= 1 << (bit % 8)
@@ -59,7 +59,7 @@ func TestDecodeTooShort(t *testing.T) {
 		"test":      func(b []byte) error { _, e := DecodeTest(b); return e },
 	}
 	for name, d := range decoders {
-		for n := 0; n < 20; n++ {
+		for n := range 20 {
 			// must never panic; every length below the minimum must return ErrInputTooShort
 			func() {
 				defer func() {
@@ -143,7 +143,7 @@ func TestDecodeAcCharger(t *testing.T) {
 
 func TestDecodeSmartLithium(t *testing.T) {
 	inp := newBuilder(16).set(0, 32, 0xAABBCCDD).set(32, 16, 0x1234)
-	for i := 0; i < 8; i++ {
+	for i := range 8 {
 		inp.set(48+7*i, 7, uint64(60+i))
 	}
 	inp.set(104, 12, 1300).set(116, 4, 5).set(120, 7, 60)

@@ -1,5 +1,7 @@
 package veblerecord
 
+import "slices"
+
 import "math"
 
 // All record layouts are specified as little endian bit fields. Offsets used in this package are relative to the
@@ -7,7 +9,7 @@ import "math"
 
 // readBits returns the n (<= 64) bits starting at bit offset start. The caller must ensure that inp is long enough.
 func readBits(inp []byte, start, n int) (v uint64) {
-	for i := 0; i < n; i++ {
+	for i := range n {
 		bit := start + i
 		v |= uint64(inp[bit/8]>>(bit%8)&1) << i
 	}
@@ -35,10 +37,8 @@ func signedField(inp []byte, start, n int, scale float64, extraNa ...uint64) flo
 	if v == 1<<(n-1)-1 {
 		return math.NaN()
 	}
-	for _, na := range extraNa {
-		if v == na {
-			return math.NaN()
-		}
+	if slices.Contains(extraNa, v) {
+		return math.NaN()
 	}
 	return scaleValue(float64(int64(v<<(64-n))>>(64-n)), scale)
 }
