@@ -20,7 +20,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 	var f bleFields
 
 	switch r := rec.(type) {
-	case veblerecord.TestRecord:
+	case veblerecord.Test:
 		f.numbers = map[string]float64{
 			"Uptime":      r.Uptime,
 			"Temperature": r.Temperature,
@@ -37,7 +37,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"State":            r.DeviceState,
 			"ChargerErrorCode": r.ChargerError,
 		}
-	case veblerecord.BatteryMonitorRecord:
+	case veblerecord.BatteryMonitor:
 		f.numbers = map[string]float64{
 			"CurrentHighRes":     r.BatteryCurrent,
 			"MainVoltage":        r.BatteryVoltage,
@@ -50,7 +50,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"AlarmReason":        float64(r.AlarmReason),
 		}
 		f.enums = map[string]veconst.Enum{"AuxMode": r.AuxMode}
-	case veblerecord.InverterRecord:
+	case veblerecord.Inverter:
 		f.numbers = map[string]float64{
 			"AcOutApparentPower": r.AcApparentPower,
 			"AcOutVoltage":       r.AcVoltage,
@@ -59,7 +59,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 		}
 		f.enums = map[string]veconst.Enum{"DeviceState": r.DeviceState}
 		f.fieldLists = map[string]veconst.EnumSet{"AlarmReason": r.AlarmReason}
-	case veblerecord.DcDcConverterRecord:
+	case veblerecord.DcDcConverter:
 		f.numbers = map[string]float64{
 			"InputVoltage":  r.InputVoltage,
 			"OutputVoltage": r.OutputVoltage,
@@ -69,7 +69,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"DeviceState":      r.DeviceState,
 			"ChargerErrorCode": r.ChargerError,
 		}
-	case veblerecord.SmartLithiumRecord:
+	case veblerecord.SmartLithium:
 		f.numbers = map[string]float64{
 			"MainVoltage":        r.BatteryVoltage,
 			"BatteryTemperature": r.BatteryTemperature,
@@ -85,7 +85,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"SmartLithiumError":  float64(r.SmartLithiumError),
 			"BalancerStatus":     float64(r.BalancerStatus),
 		}
-	case veblerecord.InverterRsRecord:
+	case veblerecord.InverterRs:
 		f.numbers = map[string]float64{
 			"CurrentHighRes": r.BatteryCurrent,
 			"MainVoltage":    r.BatteryVoltage,
@@ -97,7 +97,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"DeviceState":      r.DeviceState,
 			"ChargerErrorCode": r.ChargerError,
 		}
-	case veblerecord.GxDeviceRecord:
+	case veblerecord.GxDevice:
 		f.numbers = map[string]float64{
 			"Power":       r.BatteryPower,
 			"MainVoltage": r.BatteryVoltage,
@@ -105,7 +105,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"PanelPower":  r.PvPower,
 			"DcPower":     r.DcPower,
 		}
-	case veblerecord.AcChargerRecord:
+	case veblerecord.AcCharger:
 		f.numbers = map[string]float64{
 			"BatteryVoltage1":    r.BatteryVoltage1,
 			"BatteryCurrent1":    r.BatteryCurrent1,
@@ -120,7 +120,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"State":            r.DeviceState,
 			"ChargerErrorCode": r.ChargerError,
 		}
-	case veblerecord.SmartBatteryProtectRecord:
+	case veblerecord.SmartBatteryProtect:
 		f.numbers = map[string]float64{
 			"InputVoltage":  r.InputVoltage,
 			"OutputVoltage": r.OutputVoltage,
@@ -143,7 +143,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"IoStatus":           float64(r.IoStatus),
 			"WarningsAlarms":     float64(r.WarningsAlarms),
 		}
-	case veblerecord.MultiRsRecord:
+	case veblerecord.MultiRs:
 		f.numbers = map[string]float64{
 			"CurrentHighRes":  r.BatteryCurrent,
 			"MainVoltage":     r.BatteryVoltage,
@@ -157,7 +157,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"ChargerErrorCode": r.ChargerError,
 			"ActiveAcIn":       r.ActiveAcIn,
 		}
-	case veblerecord.VeBusRecord:
+	case veblerecord.VeBus:
 		f.numbers = map[string]float64{
 			"CurrentHighRes":     r.BatteryCurrent,
 			"MainVoltage":        r.BatteryVoltage,
@@ -172,7 +172,7 @@ func mapBleRecord(rec any) (bleFields, error) {
 			"ActiveAcIn":  r.ActiveAcIn,
 			"Alarm":       r.Alarm,
 		}
-	case veblerecord.DcEnergyMeterRecord:
+	case veblerecord.DcEnergyMeter:
 		f.numbers = map[string]float64{
 			"CurrentHighRes":     r.BatteryCurrent,
 			"MainVoltage":        r.BatteryVoltage,

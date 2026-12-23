@@ -10,7 +10,7 @@ import (
 // this test is based on https://github.com/keshavdv/victron-ble/blob/e28c5f8cc5f9f3062a2f36c2115d38214c07e741/tests/test_dcdc_converter.py
 
 func TestDecodeDcDcConverter(t *testing.T) {
-	cases := map[string]DcDcConverterRecord{
+	cases := map[string]DcDcConverter{
 		"00002305ff7f80000000cbdd494cc5d1": {
 			DeviceState:   veconst.DcDcConverterStateNotCharging,
 			ChargerError:  veconst.DcDcConverterErrorNoError,
@@ -50,7 +50,7 @@ func TestDecodeDcDcConverter(t *testing.T) {
 }
 
 func TestDcDcConverterRecordString(t *testing.T) {
-	r := DcDcConverterRecord{
+	r := DcDcConverter{
 		InputVoltage:  3.5,
 		OutputVoltage: 4.5,
 		OffReason:     5,

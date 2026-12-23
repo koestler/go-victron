@@ -20,9 +20,9 @@ import (
 // The datasheet table of this record starts at bit 8 instead of 32, which is a typo. The layout above follows the
 // field order and sizes of the datasheet.
 
-// SmartBatteryProtectRecord holds the decoded record. DeviceState, OutputState and ErrorCode are raw values;
+// SmartBatteryProtect holds the decoded record. DeviceState, OutputState and ErrorCode are raw values;
 // 0xFF means not available, which is exposed as NaN by NumberRegisters.
-type SmartBatteryProtectRecord struct {
+type SmartBatteryProtect struct {
 	DeviceState   uint8   `Description:"Device state"`   // TODO: decode state
 	OutputState   uint8   `Description:"Output state"`   // TODO: decode state
 	ErrorCode     uint8   `Description:"Error code"`     // TODO: decode
@@ -33,7 +33,7 @@ type SmartBatteryProtectRecord struct {
 	OffReason     uint32  `Description:"Off reason"` // TODO: decode
 }
 
-func DecodeSmartBatteryProtect(inp []byte) (ret SmartBatteryProtectRecord, err error) {
+func DecodeSmartBatteryProtect(inp []byte) (ret SmartBatteryProtect, err error) {
 	if len(inp) < 15 {
 		err = ErrInputTooShort
 		return
@@ -60,7 +60,7 @@ func DecodeSmartBatteryProtect(inp []byte) (ret SmartBatteryProtectRecord, err e
 	return
 }
 
-func (r SmartBatteryProtectRecord) String() string {
+func (r SmartBatteryProtect) String() string {
 	return fmt.Sprintf(
 		`DeviceState	= %v
 OutputState	= %v

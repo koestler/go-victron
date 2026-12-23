@@ -3,7 +3,7 @@ package veblerecord
 import "testing"
 
 func TestDcEnergyMeterRecordString(t *testing.T) {
-	r := DcEnergyMeterRecord{
+	r := DcEnergyMeter{
 		BmvMonitorMode: 1,
 		BatteryVoltage: 2.5,
 		AlarmReason:    3,

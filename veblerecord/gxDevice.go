@@ -12,7 +12,7 @@ import "fmt"
 //
 // The datasheet marks the layout of this record as "still to be determined".
 
-type GxDeviceRecord struct {
+type GxDevice struct {
 	BatteryVoltage float64 `Description:"Battery voltage" Unit:"V"`
 	PvPower        float64 `Description:"Solar power" Unit:"W"`
 	SOC            float64 `Description:"State of charge" Unit:"%"`
@@ -20,7 +20,7 @@ type GxDeviceRecord struct {
 	DcPower        float64 `Description:"DC power" Unit:"W"`
 }
 
-func DecodeGxDevice(inp []byte) (ret GxDeviceRecord, err error) {
+func DecodeGxDevice(inp []byte) (ret GxDevice, err error) {
 	if len(inp) < minLen(85) {
 		err = ErrInputTooShort
 		return
@@ -34,7 +34,7 @@ func DecodeGxDevice(inp []byte) (ret GxDeviceRecord, err error) {
 	return
 }
 
-func (r GxDeviceRecord) String() string {
+func (r GxDevice) String() string {
 	return fmt.Sprintf(
 		`BatteryVoltage	= %v
 PvPower		= %v

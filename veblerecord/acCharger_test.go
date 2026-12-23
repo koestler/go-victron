@@ -3,7 +3,7 @@ package veblerecord
 import "testing"
 
 func TestAcChargerRecordString(t *testing.T) {
-	r := AcChargerRecord{
+	r := AcCharger{
 		BatteryVoltage1: 3.5,
 		BatteryCurrent1: 4.5,
 		BatteryVoltage2: 5.5,

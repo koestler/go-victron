@@ -3,7 +3,7 @@ package veblerecord
 import "testing"
 
 func TestTestRecordString(t *testing.T) {
-	r := TestRecord{
+	r := Test{
 		Uptime:      1.5,
 		Temperature: 2.5,
 	}

@@ -21,7 +21,7 @@ import (
 //
 // The battery current is a signed (two's complement) 22 bit value.
 
-type BatteryMonitorRecord struct {
+type BatteryMonitor struct {
 	TTG            float64            `Description:"Time to go" Unit:"s"`
 	BatteryVoltage float64            `Description:"Battery voltage" Unit:"V"`
 	AlarmReason    uint16             `Description:"Alarm reason"`
@@ -34,7 +34,7 @@ type BatteryMonitorRecord struct {
 	StateOfCharge  float64            `Description:"State of charge" Unit:"%"`
 }
 
-func DecodeBatteryMonitor(inp []byte) (ret BatteryMonitorRecord, err error) {
+func DecodeBatteryMonitor(inp []byte) (ret BatteryMonitor, err error) {
 	if len(inp) < minLen(118) {
 		err = ErrInputTooShort
 		return
@@ -78,7 +78,7 @@ func DecodeBatteryMonitor(inp []byte) (ret BatteryMonitorRecord, err error) {
 	return
 }
 
-func (r BatteryMonitorRecord) String() string {
+func (r BatteryMonitor) String() string {
 	return fmt.Sprintf(
 		`TTG		= %v
 BatteryVoltage	= %v

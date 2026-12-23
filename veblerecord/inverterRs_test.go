@@ -3,7 +3,7 @@ package veblerecord
 import "testing"
 
 func TestInverterRsRecordString(t *testing.T) {
-	r := InverterRsRecord{
+	r := InverterRs{
 		BatteryVoltage: 3.5,
 		BatteryCurrent: 4.5,
 		PvPower:        5.5,

@@ -10,7 +10,7 @@ import (
 // this test is based on https://github.com/keshavdv/victron-ble/blob/e28c5f8cc5f9f3062a2f36c2115d38214c07e741/tests/test_battery_monitor.py
 
 func TestDecodeBatteryMonitor(t *testing.T) {
-	cases := map[string]BatteryMonitorRecord{
+	cases := map[string]BatteryMonitor{
 		"ffffe50400000000030000f40140df03": {
 			TTG:            math.NaN(),
 			BatteryVoltage: 12.53,
@@ -118,7 +118,7 @@ func TestDecodeBatteryMonitor(t *testing.T) {
 }
 
 func TestBatteryMonitorRecordString(t *testing.T) {
-	r := BatteryMonitorRecord{
+	r := BatteryMonitor{
 		TTG:            1.5,
 		BatteryVoltage: 2.5,
 		AlarmReason:    3,

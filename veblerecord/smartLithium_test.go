@@ -3,7 +3,7 @@ package veblerecord
 import "testing"
 
 func TestSmartLithiumRecordString(t *testing.T) {
-	r := SmartLithiumRecord{
+	r := SmartLithium{
 		BmvFlags:           1,
 		SmartLithiumError:  2,
 		Cell1:              3.5,

@@ -17,7 +17,7 @@ import (
 // 64         | 16         | Yield today           | 0.01kWh | 0 .. 655.34 kWh     | 0xFFFF
 // 80         | 16         | AC out power          | 1W      | -32768 .. 32766 W   | 0x7FFF
 
-type InverterRsRecord struct {
+type InverterRs struct {
 	DeviceState    veconst.InverterState     `Description:"Device state"`
 	ChargerError   veconst.SolarChargerError `Description:"Charger error"`
 	BatteryVoltage float64                   `Description:"Battery voltage" Unit:"V"`
@@ -27,7 +27,7 @@ type InverterRsRecord struct {
 	AcOutPower     float64                   `Description:"AC out power" Unit:"W"`
 }
 
-func DecodeInverterRs(inp []byte) (ret InverterRsRecord, err error) {
+func DecodeInverterRs(inp []byte) (ret InverterRs, err error) {
 	if len(inp) < 12 {
 		err = ErrInputTooShort
 		return
@@ -65,7 +65,7 @@ func DecodeInverterRs(inp []byte) (ret InverterRsRecord, err error) {
 	return
 }
 
-func (r InverterRsRecord) String() string {
+func (r InverterRs) String() string {
 	return fmt.Sprintf(
 		`DeviceState	= %v
 ChargerError	= %v

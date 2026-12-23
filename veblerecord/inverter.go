@@ -16,7 +16,7 @@ import (
 // 56         | 15         | AC voltage            | 0.01V   | 0 .. 327.66 V       | 0x7FFF
 // 71         | 11         | AC current            | 0.1A    | 0 .. 204.6 A        | 0x7FF
 
-type InverterRecord struct {
+type Inverter struct {
 	DeviceState     veconst.InverterState          `Description:"Device state"`
 	AlarmReason     veconst.InverterWarningReasons `Description:"Alarm reason"`
 	BatteryVoltage  float64                        `Description:"Battery voltage" Unit:"V"`
@@ -25,7 +25,7 @@ type InverterRecord struct {
 	AcCurrent       float64                        `Description:"AC current" Unit:"A"`
 }
 
-func DecodeInverter(inp []byte) (ret InverterRecord, err error) {
+func DecodeInverter(inp []byte) (ret Inverter, err error) {
 	if len(inp) < 11 {
 		err = ErrInputTooShort
 		return
@@ -63,7 +63,7 @@ func DecodeInverter(inp []byte) (ret InverterRecord, err error) {
 	return
 }
 
-func (r InverterRecord) String() string {
+func (r Inverter) String() string {
 	return fmt.Sprintf(
 		`DeviceState	= %v
 AlarmReason	= %v

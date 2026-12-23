@@ -10,12 +10,12 @@ import "fmt"
 // The datasheet lists the NA value of the temperature as 0xFF, but the field is only 7 bits wide, so it is 0x7F.
 // This record is used by software test applications.
 
-type TestRecord struct {
+type Test struct {
 	Uptime      float64 `Description:"Uptime" Unit:"s"`
 	Temperature float64 `Description:"Temperature" Unit:"°C"`
 }
 
-func DecodeTestRecord(inp []byte) (ret TestRecord, err error) {
+func DecodeTestRecord(inp []byte) (ret Test, err error) {
 	if len(inp) < minLen(37) {
 		err = ErrInputTooShort
 		return
@@ -26,7 +26,7 @@ func DecodeTestRecord(inp []byte) (ret TestRecord, err error) {
 	return
 }
 
-func (r TestRecord) String() string {
+func (r Test) String() string {
 	return fmt.Sprintf(
 		`Uptime		= %v
 Temperature	= %v

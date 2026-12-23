@@ -20,7 +20,7 @@ import (
 //
 // The datasheet marks the layout of this record as "still to be determined".
 
-type AcChargerRecord struct {
+type AcCharger struct {
 	DeviceState     veconst.SolarChargerState `Description:"Device state"`
 	ChargerError    veconst.SolarChargerError `Description:"Charger error"`
 	BatteryVoltage1 float64                   `Description:"Battery voltage 1" Unit:"V"`
@@ -33,7 +33,7 @@ type AcChargerRecord struct {
 	AcCurrent       float64                   `Description:"AC Current" Unit:"A"`
 }
 
-func DecodeAcCharger(inp []byte) (ret AcChargerRecord, err error) {
+func DecodeAcCharger(inp []byte) (ret AcCharger, err error) {
 	if len(inp) < minLen(104) {
 		err = ErrInputTooShort
 		return
@@ -53,7 +53,7 @@ func DecodeAcCharger(inp []byte) (ret AcChargerRecord, err error) {
 	return
 }
 
-func (r AcChargerRecord) String() string {
+func (r AcCharger) String() string {
 	return fmt.Sprintf(
 		`DeviceState	= %v
 ChargerError	= %v

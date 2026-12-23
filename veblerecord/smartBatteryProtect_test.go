@@ -3,7 +3,7 @@ package veblerecord
 import "testing"
 
 func TestSmartBatteryProtectRecordString(t *testing.T) {
-	r := SmartBatteryProtectRecord{
+	r := SmartBatteryProtect{
 		DeviceState:   1,
 		OutputState:   2,
 		ErrorCode:     3,

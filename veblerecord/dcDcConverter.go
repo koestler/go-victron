@@ -15,7 +15,7 @@ import (
 // 32         | 16         | Output voltage        | 0.01V   | -327.68 .. 327.66 V | 0x7FFF
 // 48         | 32         | Off reason            |         | 0 .. 0xFFFFFFFF     |
 
-type DcDcConverterRecord struct {
+type DcDcConverter struct {
 	DeviceState   veconst.DcDcConverterState `Description:"Device state"`
 	ChargerError  veconst.DcDcConverterError `Description:"Charger error"`
 	InputVoltage  float64                    `Description:"Input voltage" Unit:"V"`
@@ -23,7 +23,7 @@ type DcDcConverterRecord struct {
 	OffReason     uint32                     `Description:"Off reason"`
 }
 
-func DecodeDcDcConverter(inp []byte) (ret DcDcConverterRecord, err error) {
+func DecodeDcDcConverter(inp []byte) (ret DcDcConverter, err error) {
 	if len(inp) < 10 {
 		err = ErrInputTooShort
 		return
@@ -49,7 +49,7 @@ func DecodeDcDcConverter(inp []byte) (ret DcDcConverterRecord, err error) {
 	return
 }
 
-func (r DcDcConverterRecord) String() string {
+func (r DcDcConverter) String() string {
 	return fmt.Sprintf(
 		`DeviceState	= %v
 ChargerError	= %v

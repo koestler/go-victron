@@ -18,7 +18,7 @@ import (
 // 88         | 11         | 0          | 7          | Temperature (-40 °C)  | 1°C     | -40 .. 86 °C        | 0x7F
 // 95         | 11         | 7          | 7          | SOC                   | 1%      | 0 .. 126 %          | 0x7F
 
-type VeBusRecord struct {
+type VeBus struct {
 	DeviceState     veconst.InverterState      `Description:"Device state"`
 	VeBusError      uint8                      `Description:"VE.Bus error"` // TODO: decode, VE.Bus errors have their own code space
 	BatteryCurrent  float64                    `Description:"Battery current" Unit:"A"`
@@ -31,7 +31,7 @@ type VeBusRecord struct {
 	SOC             float64                    `Description:"State of charge" Unit:"%"`
 }
 
-func DecodeVeBus(inp []byte) (ret VeBusRecord, err error) {
+func DecodeVeBus(inp []byte) (ret VeBus, err error) {
 	if len(inp) < minLen(102) {
 		err = ErrInputTooShort
 		return
@@ -50,7 +50,7 @@ func DecodeVeBus(inp []byte) (ret VeBusRecord, err error) {
 	return
 }
 
-func (r VeBusRecord) String() string {
+func (r VeBus) String() string {
 	return fmt.Sprintf(
 		`DeviceState	= %v
 VeBusError	= %v

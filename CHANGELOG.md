@@ -3,6 +3,7 @@
 ## 0.7.0
 - veregister: new `GetBleRegisterListByRecordType` with the BLE registers per record type (including `Rssi`, `ReceivedCount`, `Address`, `Name`).
 - **BREAKING**: veblerecord: records are plain typed structs; the `Registers` interface and the `*Register` types are removed, `Decode` returns `any`. Use `veregister.GetBleRegisterListByRecordType` for register metadata.
+- **BREAKING**: veblerecord: the `Record` suffix is removed from all record types (e.g. `BatteryMonitorRecord` is now `BatteryMonitor`); all of them implement `String()`.
 - New `registerapi` package with per-register access over VE.Direct and VE.BLE: `Device` interface (`Ping`, `FetchAll`, `Stream`), `VedirectDevice` (`NewVedirect`), `BleDevice` (`NewBle`), `BleMux`, configs with `Default*`, `ValueHandler`, register value types and sentinel errors (`ErrDeviceLost`, `ErrProductChanged`, ...).
 - **BREAKING**: removed `vedirectapi`; use the new `registerapi`.
 - Require Go 1.27 (for `encoding/json/v2`).

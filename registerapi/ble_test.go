@@ -18,7 +18,7 @@ const testBleAddress = "e6:75:a3:1e:a8:72"
 
 var testBleKey = []byte{0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef}
 
-// testRecordAdvertisement builds an advertisement carrying a TestRecord (uptime in s, temperature raw = °C + 40).
+// testRecordAdvertisement builds an advertisement carrying a Test (uptime in s, temperature raw = °C + 40).
 func testRecordAdvertisement(t *testing.T, product veproduct.Product, uptime, temperatureRaw uint64) veble.DedupAdvertisement {
 	t.Helper()
 

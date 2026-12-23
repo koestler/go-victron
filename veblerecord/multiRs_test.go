@@ -3,7 +3,7 @@ package veblerecord
 import "testing"
 
 func TestMultiRsRecordString(t *testing.T) {
-	r := MultiRsRecord{
+	r := MultiRs{
 		BatteryCurrent:  3.5,
 		BatteryVoltage:  4.5,
 		ActiveAcInPower: 6.5,

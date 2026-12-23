@@ -3,7 +3,7 @@ package veblerecord
 import "testing"
 
 func TestGxDeviceRecordString(t *testing.T) {
-	r := GxDeviceRecord{
+	r := GxDevice{
 		BatteryVoltage: 1.5,
 		PvPower:        2.5,
 		SOC:            3.5,

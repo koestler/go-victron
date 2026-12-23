@@ -23,7 +23,7 @@ import (
 //
 // The datasheet lists the NA value of the cells as 0xFF, but the field is only 7 bits wide, so it is 0x7F.
 
-type SmartLithiumRecord struct {
+type SmartLithium struct {
 	BmvFlags           uint32  `Description:"BMV flags"`          // TODO: decode flags (no doc found)
 	SmartLithiumError  uint16  `Description:"SmartLithium error"` // TODO: decode error (no doc found)
 	Cell1              float64 `Description:"Cell 1 voltage" Unit:"V"`
@@ -39,7 +39,7 @@ type SmartLithiumRecord struct {
 	BatteryTemperature float64 `Description:"Battery temperature" Unit:"°C"`
 }
 
-func DecodeSmartLithium(inp []byte) (ret SmartLithiumRecord, err error) {
+func DecodeSmartLithium(inp []byte) (ret SmartLithium, err error) {
 	if len(inp) < minLen(127) {
 		err = ErrInputTooShort
 		return
@@ -72,7 +72,7 @@ func decodeCellVoltage(inp []byte, start int) float64 {
 	return math.NaN()
 }
 
-func (r SmartLithiumRecord) String() string {
+func (r SmartLithium) String() string {
 	return fmt.Sprintf(
 		`BmvFlags		= %v
 SmartLithiumError	= %v

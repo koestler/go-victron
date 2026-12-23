@@ -17,7 +17,7 @@ import (
 // 80         | 10         | 0          | 16         | PV power              | 1W      | 0 .. 65534 W        | 0xFFFF
 // 96         | 12         | 0          | 16         | Yield today           | 0.01kWh | 0 .. 655.34 kWh     | 0xFFFF
 
-type MultiRsRecord struct {
+type MultiRs struct {
 	DeviceState     veconst.InverterState      `Description:"Device state"`
 	ChargerError    veconst.SolarChargerError  `Description:"Charger error"`
 	BatteryCurrent  float64                    `Description:"Battery current" Unit:"A"`
@@ -29,7 +29,7 @@ type MultiRsRecord struct {
 	YieldToday      float64                    `Description:"Yield today" Unit:"Wh"`
 }
 
-func DecodeMultiRs(inp []byte) (ret MultiRsRecord, err error) {
+func DecodeMultiRs(inp []byte) (ret MultiRs, err error) {
 	if len(inp) < minLen(112) {
 		err = ErrInputTooShort
 		return
@@ -50,7 +50,7 @@ func DecodeMultiRs(inp []byte) (ret MultiRsRecord, err error) {
 	return
 }
 
-func (r MultiRsRecord) String() string {
+func (r MultiRs) String() string {
 	return fmt.Sprintf(
 		`DeviceState	= %v
 ChargerError	= %v

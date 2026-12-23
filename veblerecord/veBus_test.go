@@ -3,7 +3,7 @@ package veblerecord
 import "testing"
 
 func TestVeBusRecordString(t *testing.T) {
-	r := VeBusRecord{
+	r := VeBus{
 		VeBusError:      2,
 		BatteryCurrent:  3.5,
 		BatteryVoltage:  4.5,

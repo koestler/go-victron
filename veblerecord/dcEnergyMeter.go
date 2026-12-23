@@ -19,7 +19,7 @@ import (
 // The battery current is a signed (two's complement) 22 bit value.
 // The aux input is 0 = aux voltage, 2 = temperature, 3 = none. AuxVoltage and Temperature are NaN if not applicable.
 
-type DcEnergyMeterRecord struct {
+type DcEnergyMeter struct {
 	BmvMonitorMode int16                        `Description:"BMV monitor mode"` // TODO: decode
 	BatteryVoltage float64                      `Description:"Battery voltage" Unit:"V"`
 	AlarmReason    uint16                       `Description:"Alarm reason"` // TODO: decode
@@ -29,7 +29,7 @@ type DcEnergyMeterRecord struct {
 	BatteryCurrent float64                      `Description:"Battery current" Unit:"A"`
 }
 
-func DecodeDcEnergyMeter(inp []byte) (ret DcEnergyMeterRecord, err error) {
+func DecodeDcEnergyMeter(inp []byte) (ret DcEnergyMeter, err error) {
 	if len(inp) < minLen(88) {
 		err = ErrInputTooShort
 		return
@@ -56,7 +56,7 @@ func DecodeDcEnergyMeter(inp []byte) (ret DcEnergyMeterRecord, err error) {
 	return
 }
 
-func (r DcEnergyMeterRecord) String() string {
+func (r DcEnergyMeter) String() string {
 	return fmt.Sprintf(
 		`BmvMonitorMode	= %v
 BatteryVoltage	= %v
