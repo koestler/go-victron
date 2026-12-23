@@ -5,7 +5,9 @@
 - **BREAKING**: veblerecord: records are plain typed structs; the `Registers` interface and the `*Register` types are removed, `Decode` returns `any`. Use `veregister.GetBleRegisterListByRecordType` for register metadata.
 - New `registerapi` package with per-register access over VE.Direct and VE.BLE: `Device` interface (`Ping`, `FetchAll`, `Stream`), `VedirectDevice` (`NewVedirect`), `BleDevice` (`NewBle`), `BleMux`, configs with `Default*`, `ValueHandler`, register value types and sentinel errors (`ErrDeviceLost`, `ErrProductChanged`, ...).
 - **BREAKING**: removed `vedirectapi`; use the new `registerapi`.
-- Require Go 1.25.
+- Require Go 1.27 (for `encoding/json/v2`).
+- veblerecord: new `JSONOptions` for `json.Marshal` (`encoding/json/v2`) encoding NaN / ±Inf (not available) as `null`.
+- veconst: enums implement `encoding.TextMarshaler`, so they are encoded by name in JSON.
 - New `veblemux`: driver-agnostic dispatcher for Victron BLE advertisements (routing by address, `Unmatched` for discovery, per-device deduplication via `DefaultDeduplicationTimeout`).
 - veble: new `Advertisement` (with `Decode`) and `DedupAdvertisement` types.
 - vedirect: new `ReadTimeout` const, the recommended serial port read timeout (200ms).
