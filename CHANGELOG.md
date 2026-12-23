@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.7.0
+- ADd UsbVendorId, UsbPRoductId consts
 - veregister: new `GetBleRegisterListByRecordType` with the BLE registers per record type (including `Rssi`, `ReceivedCount`, `Address`, `Name`).
 - **BREAKING**: veblerecord: records are plain typed structs; the `Registers` interface and the `*Register` types are removed, `Decode` returns `any`. Use `veregister.GetBleRegisterListByRecordType` for register metadata.
 - **BREAKING**: veblerecord: the `Record` suffix is removed from all record types (e.g. `BatteryMonitorRecord` is now `BatteryMonitor`); all of them implement `String()`.

@@ -24,6 +24,12 @@ import (
 //   Stop bits: 1
 //   Flow control: none
 
+// UsbVendorId and UsbProductId identify the VE.Direct to USB cable (an FTDI FT230X).
+const (
+	UsbVendorId  uint16 = 0x0403 // VictronEnergy BV
+	UsbProductId uint16 = 0x6015 // VE Direct cable serial
+)
+
 // BaudRate is the serial port baud rate for VE.Direct communication.
 const BaudRate = 19200
 
