@@ -107,3 +107,8 @@ func (s InverterWarningReason) String() string {
 	}
 	return ""
 }
+
+// MarshalText encodes the value as its name (see String), e.g. for JSON.
+func (s InverterWarningReason) MarshalText() ([]byte, error) {
+	return []byte(s.String()), nil
+}

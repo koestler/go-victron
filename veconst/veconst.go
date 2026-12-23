@@ -60,3 +60,8 @@ type invalidEnumSet struct{ raw uint }
 
 func (invalidEnumSet) Fields() map[Enum]bool { return map[Enum]bool{} }
 func (invalidEnumSet) Valid() bool           { return false }
+
+// MarshalText encodes the value as its name (see String), e.g. for JSON.
+func (e invalidEnum) MarshalText() ([]byte, error) {
+	return []byte(e.String()), nil
+}

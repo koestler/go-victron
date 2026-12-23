@@ -93,3 +93,8 @@ func (rt BleRecordType) String() string {
 	}
 	return ""
 }
+
+// MarshalText encodes the value as its name (see String), e.g. for JSON.
+func (rt BleRecordType) MarshalText() ([]byte, error) {
+	return []byte(rt.String()), nil
+}

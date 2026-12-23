@@ -72,3 +72,8 @@ func (s SolarChargerBatteryVoltage) String() string {
 	}
 	return ""
 }
+
+// MarshalText encodes the value as its name (see String), e.g. for JSON.
+func (s SolarChargerBatteryVoltage) MarshalText() ([]byte, error) {
+	return []byte(s.String()), nil
+}
