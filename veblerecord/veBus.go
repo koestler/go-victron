@@ -1,6 +1,7 @@
 package veblerecord
 
 import (
+	"fmt"
 	"github.com/koestler/go-victron/veconst"
 )
 
@@ -47,4 +48,30 @@ func DecodeVeBus(inp []byte) (ret VeBusRecord, err error) {
 	ret.Temperature = temperatureField(inp, 88)
 	ret.SOC = unsignedField(inp, 95, 7, 1)
 	return
+}
+
+func (r VeBusRecord) String() string {
+	return fmt.Sprintf(
+		`DeviceState	= %v
+VeBusError	= %v
+BatteryCurrent	= %v
+BatteryVoltage	= %v
+ActiveAcIn	= %v
+ActiveAcInPower	= %v
+AcOutPower	= %v
+Alarm		= %v
+Temperature	= %v
+SOC		= %v
+`,
+		r.DeviceState,
+		r.VeBusError,
+		r.BatteryCurrent,
+		r.BatteryVoltage,
+		r.ActiveAcIn,
+		r.ActiveAcInPower,
+		r.AcOutPower,
+		r.Alarm,
+		r.Temperature,
+		r.SOC,
+	)
 }

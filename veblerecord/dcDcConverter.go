@@ -2,6 +2,7 @@ package veblerecord
 
 import (
 	"encoding/binary"
+	"fmt"
 	"github.com/koestler/go-victron/veconst"
 	"math"
 )
@@ -46,4 +47,20 @@ func DecodeDcDcConverter(inp []byte) (ret DcDcConverterRecord, err error) {
 	ret.OffReason = binary.LittleEndian.Uint32(inp[6:10])
 
 	return
+}
+
+func (r DcDcConverterRecord) String() string {
+	return fmt.Sprintf(
+		`DeviceState	= %v
+ChargerError	= %v
+InputVoltage	= %v
+OutputVoltage	= %v
+OffReason	= %v
+`,
+		r.DeviceState,
+		r.ChargerError,
+		r.InputVoltage,
+		r.OutputVoltage,
+		r.OffReason,
+	)
 }

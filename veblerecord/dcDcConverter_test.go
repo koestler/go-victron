@@ -48,3 +48,22 @@ func TestDecodeDcDcConverter(t *testing.T) {
 		}
 	}
 }
+
+func TestDcDcConverterRecordString(t *testing.T) {
+	r := DcDcConverterRecord{
+		InputVoltage:  3.5,
+		OutputVoltage: 4.5,
+		OffReason:     5,
+	}
+
+	expected := `DeviceState	= Not charging
+ChargerError	= No error
+InputVoltage	= 3.5
+OutputVoltage	= 4.5
+OffReason	= 5
+`
+
+	if got := r.String(); got != expected {
+		t.Errorf("unexpected output, got:\n%s\nexpected:\n%s", got, expected)
+	}
+}

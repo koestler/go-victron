@@ -116,3 +116,33 @@ func TestDecodeBatteryMonitor(t *testing.T) {
 		}
 	}
 }
+
+func TestBatteryMonitorRecordString(t *testing.T) {
+	r := BatteryMonitorRecord{
+		TTG:            1.5,
+		BatteryVoltage: 2.5,
+		AlarmReason:    3,
+		AuxVoltage:     4.5,
+		MidVoltage:     5.5,
+		Temperature:    6.5,
+		BatteryCurrent: 8.5,
+		ConsumedAh:     9.5,
+		StateOfCharge:  10.5,
+	}
+
+	expected := `TTG		= 1.5
+BatteryVoltage	= 2.5
+AlarmReason	= 3
+AuxVoltage	= 4.5
+MidVoltage	= 5.5
+Temperature	= 6.5
+AuxMode		= Starter voltage
+BatteryCurrent	= 8.5
+ConsumedAh	= 9.5
+StateOfCharge	= 10.5
+`
+
+	if got := r.String(); got != expected {
+		t.Errorf("unexpected output, got:\n%s\nexpected:\n%s", got, expected)
+	}
+}

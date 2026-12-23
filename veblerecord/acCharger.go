@@ -1,6 +1,7 @@
 package veblerecord
 
 import (
+	"fmt"
 	"github.com/koestler/go-victron/veconst"
 )
 
@@ -50,4 +51,30 @@ func DecodeAcCharger(inp []byte) (ret AcChargerRecord, err error) {
 	ret.Temperature = temperatureField(inp, 88)
 	ret.AcCurrent = unsignedField(inp, 95, 9, 0.1)
 	return
+}
+
+func (r AcChargerRecord) String() string {
+	return fmt.Sprintf(
+		`DeviceState	= %v
+ChargerError	= %v
+BatteryVoltage1	= %v
+BatteryCurrent1	= %v
+BatteryVoltage2	= %v
+BatteryCurrent2	= %v
+BatteryVoltage3	= %v
+BatteryCurrent3	= %v
+Temperature	= %v
+AcCurrent	= %v
+`,
+		r.DeviceState,
+		r.ChargerError,
+		r.BatteryVoltage1,
+		r.BatteryCurrent1,
+		r.BatteryVoltage2,
+		r.BatteryCurrent2,
+		r.BatteryVoltage3,
+		r.BatteryCurrent3,
+		r.Temperature,
+		r.AcCurrent,
+	)
 }

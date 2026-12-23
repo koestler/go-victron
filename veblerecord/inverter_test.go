@@ -1,0 +1,24 @@
+package veblerecord
+
+import "testing"
+
+func TestInverterRecordString(t *testing.T) {
+	r := InverterRecord{
+		BatteryVoltage:  3.5,
+		AcApparentPower: 4.5,
+		AcVoltage:       5.5,
+		AcCurrent:       6.5,
+	}
+
+	expected := `DeviceState	= Off
+AlarmReason	= 0
+BatteryVoltage	= 3.5
+AcApparentPower	= 4.5
+AcVoltage	= 5.5
+AcCurrent	= 6.5
+`
+
+	if got := r.String(); got != expected {
+		t.Errorf("unexpected output, got:\n%s\nexpected:\n%s", got, expected)
+	}
+}

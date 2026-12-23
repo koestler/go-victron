@@ -1,6 +1,7 @@
 package veblerecord
 
 import (
+	"fmt"
 	"math"
 )
 
@@ -69,4 +70,36 @@ func decodeCellVoltage(inp []byte, start int) float64 {
 		return float64(v)/100 + 2.6
 	}
 	return math.NaN()
+}
+
+func (r SmartLithiumRecord) String() string {
+	return fmt.Sprintf(
+		`BmvFlags		= %v
+SmartLithiumError	= %v
+Cell1			= %v
+Cell2			= %v
+Cell3			= %v
+Cell4			= %v
+Cell5			= %v
+Cell6			= %v
+Cell7			= %v
+Cell8			= %v
+BatteryVoltage		= %v
+BalancerStatus		= %v
+BatteryTemperature	= %v
+`,
+		r.BmvFlags,
+		r.SmartLithiumError,
+		r.Cell1,
+		r.Cell2,
+		r.Cell3,
+		r.Cell4,
+		r.Cell5,
+		r.Cell6,
+		r.Cell7,
+		r.Cell8,
+		r.BatteryVoltage,
+		r.BalancerStatus,
+		r.BatteryTemperature,
+	)
 }

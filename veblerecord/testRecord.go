@@ -1,5 +1,7 @@
 package veblerecord
 
+import "fmt"
+
 // Test record
 // Start bits | Start byte | Bit offset | Nr of bits | Meaning               | Units   | Range               | NA value
 // 0          | 0          | 0          | 30         | Uptime                | 1s      | 0 .. 34 years       | 0x3FFFFFFF
@@ -22,4 +24,14 @@ func DecodeTestRecord(inp []byte) (ret TestRecord, err error) {
 	ret.Uptime = unsignedField(inp, 0, 30, 1)
 	ret.Temperature = temperatureField(inp, 30)
 	return
+}
+
+func (r TestRecord) String() string {
+	return fmt.Sprintf(
+		`Uptime		= %v
+Temperature	= %v
+`,
+		r.Uptime,
+		r.Temperature,
+	)
 }

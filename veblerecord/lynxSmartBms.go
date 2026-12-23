@@ -1,6 +1,7 @@
 package veblerecord
 
 import (
+	"fmt"
 	"math"
 )
 
@@ -57,4 +58,28 @@ func DecodeLynxSmartBms(inp []byte) (ret LynxSmartBms, err error) {
 	ret.Temperature = temperatureField(inp, 120)
 
 	return
+}
+
+func (r LynxSmartBms) String() string {
+	return fmt.Sprintf(
+		`Error		= %v
+TTG		= %v
+BatteryVoltage	= %v
+BatteryCurrent	= %v
+IoStatus	= %v
+WarningsAlarms	= %v
+SOC		= %v
+ConsumedAh	= %v
+Temperature	= %v
+`,
+		r.Error,
+		r.TTG,
+		r.BatteryVoltage,
+		r.BatteryCurrent,
+		r.IoStatus,
+		r.WarningsAlarms,
+		r.SOC,
+		r.ConsumedAh,
+		r.Temperature,
+	)
 }

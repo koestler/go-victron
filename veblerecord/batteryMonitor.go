@@ -1,6 +1,7 @@
 package veblerecord
 
 import (
+	"fmt"
 	"github.com/koestler/go-victron/veconst"
 	"math"
 )
@@ -75,4 +76,30 @@ func DecodeBatteryMonitor(inp []byte) (ret BatteryMonitorRecord, err error) {
 	ret.StateOfCharge = unsignedField(inp, 108, 10, 0.1)
 
 	return
+}
+
+func (r BatteryMonitorRecord) String() string {
+	return fmt.Sprintf(
+		`TTG		= %v
+BatteryVoltage	= %v
+AlarmReason	= %v
+AuxVoltage	= %v
+MidVoltage	= %v
+Temperature	= %v
+AuxMode		= %v
+BatteryCurrent	= %v
+ConsumedAh	= %v
+StateOfCharge	= %v
+`,
+		r.TTG,
+		r.BatteryVoltage,
+		r.AlarmReason,
+		r.AuxVoltage,
+		r.MidVoltage,
+		r.Temperature,
+		r.AuxMode,
+		r.BatteryCurrent,
+		r.ConsumedAh,
+		r.StateOfCharge,
+	)
 }

@@ -2,6 +2,7 @@ package veblerecord
 
 import (
 	"encoding/binary"
+	"fmt"
 	"github.com/koestler/go-victron/veconst"
 	"math"
 )
@@ -60,4 +61,22 @@ func DecodeInverter(inp []byte) (ret InverterRecord, err error) {
 	}
 
 	return
+}
+
+func (r InverterRecord) String() string {
+	return fmt.Sprintf(
+		`DeviceState	= %v
+AlarmReason	= %v
+BatteryVoltage	= %v
+AcApparentPower	= %v
+AcVoltage	= %v
+AcCurrent	= %v
+`,
+		r.DeviceState,
+		r.AlarmReason,
+		r.BatteryVoltage,
+		r.AcApparentPower,
+		r.AcVoltage,
+		r.AcCurrent,
+	)
 }

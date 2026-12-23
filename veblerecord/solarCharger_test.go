@@ -75,3 +75,26 @@ func TestDecodeSolarCharger(t *testing.T) {
 		}
 	}
 }
+
+func TestSolarChargerString(t *testing.T) {
+	r := SolarCharger{
+		BatteryVoltage: 3.5,
+		BatteryCurrent: 4.5,
+		YieldToday:     5.5,
+		PvPower:        6.5,
+		LoadCurrent:    7.5,
+	}
+
+	expected := `DeviceState	= Not charging
+ChargerError	= No error
+BatteryVoltage	= 3.5
+BatteryCurrent	= 4.5
+YieldToday	= 5.5
+PvPower		= 6.5
+LoadCurrent	= 7.5
+`
+
+	if got := r.String(); got != expected {
+		t.Errorf("unexpected output, got:\n%s\nexpected:\n%s", got, expected)
+	}
+}

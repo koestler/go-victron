@@ -2,6 +2,7 @@ package veblerecord
 
 import (
 	"encoding/binary"
+	"fmt"
 	"math"
 )
 
@@ -57,4 +58,26 @@ func DecodeSmartBatteryProtect(inp []byte) (ret SmartBatteryProtectRecord, err e
 
 	ret.OffReason = binary.LittleEndian.Uint32(inp[11:15])
 	return
+}
+
+func (r SmartBatteryProtectRecord) String() string {
+	return fmt.Sprintf(
+		`DeviceState	= %v
+OutputState	= %v
+ErrorCode	= %v
+AlarmReason	= %v
+WarningReason	= %v
+InputVoltage	= %v
+OutputVoltage	= %v
+OffReason	= %v
+`,
+		r.DeviceState,
+		r.OutputState,
+		r.ErrorCode,
+		r.AlarmReason,
+		r.WarningReason,
+		r.InputVoltage,
+		r.OutputVoltage,
+		r.OffReason,
+	)
 }

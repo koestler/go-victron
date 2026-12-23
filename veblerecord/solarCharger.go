@@ -2,6 +2,7 @@ package veblerecord
 
 import (
 	"encoding/binary"
+	"fmt"
 	"math"
 
 	"github.com/koestler/go-victron/veconst"
@@ -63,4 +64,24 @@ func DecodeSolarCharger(inp []byte) (ret SolarCharger, err error) {
 	}
 
 	return
+}
+
+func (r SolarCharger) String() string {
+	return fmt.Sprintf(
+		`DeviceState	= %v
+ChargerError	= %v
+BatteryVoltage	= %v
+BatteryCurrent	= %v
+YieldToday	= %v
+PvPower		= %v
+LoadCurrent	= %v
+`,
+		r.DeviceState,
+		r.ChargerError,
+		r.BatteryVoltage,
+		r.BatteryCurrent,
+		r.YieldToday,
+		r.PvPower,
+		r.LoadCurrent,
+	)
 }

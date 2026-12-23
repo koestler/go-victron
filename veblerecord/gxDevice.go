@@ -1,5 +1,7 @@
 package veblerecord
 
+import "fmt"
+
 // GX-Device
 // Start bits | Start byte | Bit offset | Nr of bits | Meaning               | Units   | Range               | NA value
 // 0          | 0          | 0          | 16         | Battery voltage       | 0.01V   | 0 .. 655.34 V       | 0xFFFF
@@ -30,4 +32,20 @@ func DecodeGxDevice(inp []byte) (ret GxDeviceRecord, err error) {
 	ret.BatteryPower = signedField(inp, 43, 21, 1)
 	ret.DcPower = signedField(inp, 64, 21, 1)
 	return
+}
+
+func (r GxDeviceRecord) String() string {
+	return fmt.Sprintf(
+		`BatteryVoltage	= %v
+PvPower		= %v
+SOC		= %v
+BatteryPower	= %v
+DcPower		= %v
+`,
+		r.BatteryVoltage,
+		r.PvPower,
+		r.SOC,
+		r.BatteryPower,
+		r.DcPower,
+	)
 }
