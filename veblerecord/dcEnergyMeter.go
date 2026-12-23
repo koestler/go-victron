@@ -2,8 +2,9 @@ package veblerecord
 
 import (
 	"fmt"
-	"github.com/koestler/go-victron/veconst"
 	"math"
+
+	"github.com/koestler/go-victron/veconst"
 )
 
 // DC Energy Meter
@@ -60,10 +61,10 @@ func (r DcEnergyMeter) String() string {
 	return fmt.Sprintf(
 		`BmvMonitorMode	= %v
 BatteryVoltage	= %v
-AlarmReason	= %v
-AuxVoltage	= %v
-Temperature	= %v
-AuxMode		= %v
+AlarmReason		= %v
+AuxVoltage		= %v
+Temperature		= %v
+AuxMode			= %v
 BatteryCurrent	= %v
 `,
 		r.BmvMonitorMode,

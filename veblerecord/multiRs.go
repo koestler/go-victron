@@ -2,6 +2,7 @@ package veblerecord
 
 import (
 	"fmt"
+
 	"github.com/koestler/go-victron/veconst"
 )
 
@@ -52,15 +53,15 @@ func DecodeMultiRs(inp []byte) (ret MultiRs, err error) {
 
 func (r MultiRs) String() string {
 	return fmt.Sprintf(
-		`DeviceState	= %v
+		`DeviceState		= %v
 ChargerError	= %v
 BatteryCurrent	= %v
 BatteryVoltage	= %v
-ActiveAcIn	= %v
+ActiveAcIn		= %v
 ActiveAcInPower	= %v
-AcOutPower	= %v
-PvPower		= %v
-YieldToday	= %v
+AcOutPower		= %v
+PvPower			= %v
+YieldToday		= %v
 `,
 		r.DeviceState,
 		r.ChargerError,

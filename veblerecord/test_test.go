@@ -8,11 +8,12 @@ func TestTestString(t *testing.T) {
 		Temperature: 2.5,
 	}
 
-	expected := `Uptime		= 1.5
+	expected := `
+Uptime		= 1.5
 Temperature	= 2.5
 `
 
-	if got := r.String(); got != expected {
+	if got := r.String(); "\n"+got != expected {
 		t.Errorf("unexpected output, got:\n%s\nexpected:\n%s", got, expected)
 	}
 }

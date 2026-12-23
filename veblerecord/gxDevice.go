@@ -37,10 +37,10 @@ func DecodeGxDevice(inp []byte) (ret GxDevice, err error) {
 func (r GxDevice) String() string {
 	return fmt.Sprintf(
 		`BatteryVoltage	= %v
-PvPower		= %v
-SOC		= %v
+PvPower			= %v
+SOC				= %v
 BatteryPower	= %v
-DcPower		= %v
+DcPower			= %v
 `,
 		r.BatteryVoltage,
 		r.PvPower,

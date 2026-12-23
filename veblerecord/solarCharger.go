@@ -68,13 +68,13 @@ func DecodeSolarCharger(inp []byte) (ret SolarCharger, err error) {
 
 func (r SolarCharger) String() string {
 	return fmt.Sprintf(
-		`DeviceState	= %v
+		`DeviceState		= %v
 ChargerError	= %v
 BatteryVoltage	= %v
 BatteryCurrent	= %v
-YieldToday	= %v
-PvPower		= %v
-LoadCurrent	= %v
+YieldToday		= %v
+PvPower			= %v
+LoadCurrent		= %v
 `,
 		r.DeviceState,
 		r.ChargerError,

@@ -2,8 +2,9 @@ package veblerecord
 
 import (
 	"fmt"
-	"github.com/koestler/go-victron/veconst"
 	"math"
+
+	"github.com/koestler/go-victron/veconst"
 )
 
 // Battery Monitor
@@ -80,15 +81,15 @@ func DecodeBatteryMonitor(inp []byte) (ret BatteryMonitor, err error) {
 
 func (r BatteryMonitor) String() string {
 	return fmt.Sprintf(
-		`TTG		= %v
+		`TTG				= %v
 BatteryVoltage	= %v
-AlarmReason	= %v
-AuxVoltage	= %v
-MidVoltage	= %v
-Temperature	= %v
-AuxMode		= %v
+AlarmReason		= %v
+AuxVoltage		= %v
+MidVoltage		= %v
+Temperature		= %v
+AuxMode			= %v
 BatteryCurrent	= %v
-ConsumedAh	= %v
+ConsumedAh		= %v
 StateOfCharge	= %v
 `,
 		r.TTG,

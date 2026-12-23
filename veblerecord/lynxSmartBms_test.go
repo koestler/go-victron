@@ -15,18 +15,19 @@ func TestLynxSmartBmsString(t *testing.T) {
 		Temperature:    9.5,
 	}
 
-	expected := `Error		= 1
-TTG		= 2.5
+	expected := `
+Error			= 1
+TTG				= 2.5
 BatteryVoltage	= 3.5
 BatteryCurrent	= 4.5
-IoStatus	= 5
+IoStatus		= 5
 WarningsAlarms	= 6
-SOC		= 7.5
-ConsumedAh	= 8.5
-Temperature	= 9.5
+SOC				= 7.5
+ConsumedAh		= 8.5
+Temperature		= 9.5
 `
 
-	if got := r.String(); got != expected {
+	if got := r.String(); "\n"+got != expected {
 		t.Errorf("unexpected output, got:\n%s\nexpected:\n%s", got, expected)
 	}
 }

@@ -3,8 +3,9 @@ package veblerecord
 import (
 	"encoding/binary"
 	"fmt"
-	"github.com/koestler/go-victron/veconst"
 	"math"
+
+	"github.com/koestler/go-victron/veconst"
 )
 
 // DC-DC Converter
@@ -51,11 +52,11 @@ func DecodeDcDcConverter(inp []byte) (ret DcDcConverter, err error) {
 
 func (r DcDcConverter) String() string {
 	return fmt.Sprintf(
-		`DeviceState	= %v
+		`DeviceState		= %v
 ChargerError	= %v
 InputVoltage	= %v
 OutputVoltage	= %v
-OffReason	= %v
+OffReason		= %v
 `,
 		r.DeviceState,
 		r.ChargerError,

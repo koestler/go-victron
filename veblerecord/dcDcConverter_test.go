@@ -2,9 +2,10 @@ package veblerecord
 
 import (
 	"encoding/hex"
-	"github.com/koestler/go-victron/veconst"
 	"math"
 	"testing"
+
+	"github.com/koestler/go-victron/veconst"
 )
 
 // this test is based on https://github.com/keshavdv/victron-ble/blob/e28c5f8cc5f9f3062a2f36c2115d38214c07e741/tests/test_dcdc_converter.py
@@ -56,14 +57,15 @@ func TestDcDcConverterRecordString(t *testing.T) {
 		OffReason:     5,
 	}
 
-	expected := `DeviceState	= Not charging
+	expected := `
+DeviceState		= Not charging
 ChargerError	= No error
 InputVoltage	= 3.5
 OutputVoltage	= 4.5
-OffReason	= 5
+OffReason		= 5
 `
 
-	if got := r.String(); got != expected {
+	if got := r.String(); "\n"+got != expected {
 		t.Errorf("unexpected output, got:\n%s\nexpected:\n%s", got, expected)
 	}
 }
