@@ -132,16 +132,16 @@ func TestBatteryMonitorRecordString(t *testing.T) {
 	}
 
 	expected := `
-TTG				= 1.5
-BatteryVoltage	= 2.5
+TTG				= 2 s
+BatteryVoltage	= 2.50 V
 AlarmReason		= 3
-AuxVoltage		= 4.5
-MidVoltage		= 5.5
-Temperature		= 6.5
+AuxVoltage		= 4.50 V
+MidVoltage		= 5.50 V
+Temperature		= 6.50 °C
 AuxMode			= Starter voltage
-BatteryCurrent	= 8.5
-ConsumedAh		= 9.5
-StateOfCharge	= 10.5
+BatteryCurrent	= 8.500 A
+ConsumedAh		= 9.5 Ah
+StateOfCharge	= 10.5 %
 `
 
 	if got := r.String(); "\n"+got != expected {

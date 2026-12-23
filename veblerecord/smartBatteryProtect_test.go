@@ -20,8 +20,8 @@ OutputState		= 2
 ErrorCode		= 3
 AlarmReason		= 4
 WarningReason	= 5
-InputVoltage	= 6.5
-OutputVoltage	= 7.5
+InputVoltage	= 6.50 V
+OutputVoltage	= 7.50 V
 OffReason		= 8
 `
 

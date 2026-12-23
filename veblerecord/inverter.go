@@ -68,10 +68,10 @@ func (r Inverter) String() string {
 	return fmt.Sprintf(
 		`DeviceState		= %v
 AlarmReason		= %v
-BatteryVoltage	= %v
-AcApparentPower	= %v
-AcVoltage		= %v
-AcCurrent		= %v
+BatteryVoltage	= %.2f V
+AcApparentPower	= %.0f VA
+AcVoltage		= %.2f V
+AcCurrent		= %.1f A
 `,
 		r.DeviceState,
 		r.AlarmReason,

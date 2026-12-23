@@ -55,14 +55,14 @@ func (r VeBus) String() string {
 	return fmt.Sprintf(
 		`DeviceState		= %v
 VeBusError		= %v
-BatteryCurrent	= %v
-BatteryVoltage	= %v
+BatteryCurrent	= %.1f A
+BatteryVoltage	= %.2f V
 ActiveAcIn		= %v
-ActiveAcInPower	= %v
-AcOutPower		= %v
+ActiveAcInPower	= %.0f W
+AcOutPower		= %.0f W
 Alarm			= %v
-Temperature		= %v
-SOC				= %v
+Temperature		= %.0f °C
+SOC				= %.0f %%
 `,
 		r.DeviceState,
 		r.VeBusError,

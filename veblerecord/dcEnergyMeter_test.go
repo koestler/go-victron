@@ -14,12 +14,12 @@ func TestDcEnergyMeterRecordString(t *testing.T) {
 
 	expected := `
 BmvMonitorMode	= 1
-BatteryVoltage	= 2.5
+BatteryVoltage	= 2.50 V
 AlarmReason		= 3
-AuxVoltage		= 4.5
-Temperature		= 5.5
+AuxVoltage		= 4.50 V
+Temperature		= 5.50 K
 AuxMode			= Aux voltage
-BatteryCurrent	= 7.5
+BatteryCurrent	= 7.500 A
 `
 
 	if got := r.String(); "\n"+got != expected {

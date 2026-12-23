@@ -67,8 +67,8 @@ OutputState		= %v
 ErrorCode		= %v
 AlarmReason		= %v
 WarningReason	= %v
-InputVoltage	= %v
-OutputVoltage	= %v
+InputVoltage	= %.2f V
+OutputVoltage	= %.2f V
 OffReason		= %v
 `,
 		r.DeviceState,

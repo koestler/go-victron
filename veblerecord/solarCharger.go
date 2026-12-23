@@ -70,11 +70,11 @@ func (r SolarCharger) String() string {
 	return fmt.Sprintf(
 		`DeviceState		= %v
 ChargerError	= %v
-BatteryVoltage	= %v
-BatteryCurrent	= %v
-YieldToday		= %v
-PvPower			= %v
-LoadCurrent		= %v
+BatteryVoltage	= %.2f V
+BatteryCurrent	= %.1f A
+YieldToday		= %.0f Wh
+PvPower			= %.0f W
+LoadCurrent		= %.1f A
 `,
 		r.DeviceState,
 		r.ChargerError,

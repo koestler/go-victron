@@ -55,13 +55,13 @@ func (r MultiRs) String() string {
 	return fmt.Sprintf(
 		`DeviceState		= %v
 ChargerError	= %v
-BatteryCurrent	= %v
-BatteryVoltage	= %v
+BatteryCurrent	= %.1f A
+BatteryVoltage	= %.2f V
 ActiveAcIn		= %v
-ActiveAcInPower	= %v
-AcOutPower		= %v
-PvPower			= %v
-YieldToday		= %v
+ActiveAcInPower	= %.0f W
+AcOutPower		= %.0f W
+PvPower			= %.0f W
+YieldToday		= %.0f Wh
 `,
 		r.DeviceState,
 		r.ChargerError,

@@ -54,8 +54,8 @@ func (r DcDcConverter) String() string {
 	return fmt.Sprintf(
 		`DeviceState		= %v
 ChargerError	= %v
-InputVoltage	= %v
-OutputVoltage	= %v
+InputVoltage	= %.2f V
+OutputVoltage	= %.2f V
 OffReason		= %v
 `,
 		r.DeviceState,

@@ -15,13 +15,13 @@ func TestMultiRsRecordString(t *testing.T) {
 	expected := `
 DeviceState		= Off
 ChargerError	= No error
-BatteryCurrent	= 3.5
-BatteryVoltage	= 4.5
+BatteryCurrent	= 3.5 A
+BatteryVoltage	= 4.50 V
 ActiveAcIn		= AC in 1
-ActiveAcInPower	= 6.5
-AcOutPower		= 7.5
-PvPower			= 8.5
-YieldToday		= 9.5
+ActiveAcInPower	= 6 W
+AcOutPower		= 8 W
+PvPower			= 8 W
+YieldToday		= 10 Wh
 `
 
 	if got := r.String(); "\n"+got != expected {

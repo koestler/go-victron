@@ -68,17 +68,17 @@ func (r SmartLithium) String() string {
 	return fmt.Sprintf(
 		`BmvFlags			= %v
 SmartLithiumError	= %v
-Cell1				= %v
-Cell2				= %v
-Cell3				= %v
-Cell4				= %v
-Cell5				= %v
-Cell6				= %v
-Cell7				= %v
-Cell8				= %v
-BatteryVoltage		= %v
+Cell1				= %.2f V
+Cell2				= %.2f V
+Cell3				= %.2f V
+Cell4				= %.2f V
+Cell5				= %.2f V
+Cell6				= %.2f V
+Cell7				= %.2f V
+Cell8				= %.2f V
+BatteryVoltage		= %.2f V
 BalancerStatus		= %v
-BatteryTemperature	= %v
+BatteryTemperature	= %.0f °C
 `,
 		r.BmvFlags,
 		r.SmartLithiumError,

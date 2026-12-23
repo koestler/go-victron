@@ -28,8 +28,8 @@ func DecodeTest(inp []byte) (ret Test, err error) {
 
 func (r Test) String() string {
 	return fmt.Sprintf(
-		`Uptime		= %v
-Temperature	= %v
+		`Uptime		= %.0f s
+Temperature	= %.0f °C
 `,
 		r.Uptime,
 		r.Temperature,
