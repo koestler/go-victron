@@ -24,10 +24,19 @@ import (
 //   Stop bits: 1
 //   Flow control: none
 
-// UsbVendorId and UsbProductId identify the VE.Direct to USB cable (an FTDI FT230X).
+// UsbCableVendorId and UsbCableModelId are the generic FTDI USB IDs (0403 is FTDI's vendor ID, 6015 is
+// the default product ID of the FT230X chip used in the VE.Direct to USB cable). They are not Victron
+// specific, so other FTDI FT230X devices share them. Also compare UsbCableManufacturer and UsbCableProduct.
 const (
-	UsbVendorId  uint16 = 0x0403 // VictronEnergy BV
-	UsbProductId uint16 = 0x6015 // VE Direct cable serial
+	UsbCableVendorId uint16 = 0x0403
+	UsbCableModelId  uint16 = 0x6015
+)
+
+// UsbCableManufacturer and UsbCableProduct are the USB string descriptors programmed into the
+// cable's FTDI chip by Victron. They appear e.g. in /dev/serial/by-id/usb-VictronEnergy_BV_VE_Direct_cable_<serial>-if00-port0.
+const (
+	UsbCableManufacturer = "VictronEnergy BV"
+	UsbCableProduct      = "VE Direct cable"
 )
 
 // BaudRate is the serial port baud rate for VE.Direct communication.

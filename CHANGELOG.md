@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.1
+- Replace UsbVendorId, UsbProductId with UsbCableVendorId,UsbCableModelId,UsbCableManufacturer,UsbCableProduct
+
 ## 0.7.0
 - **BREAKING**: replace vedirectapi with new registerapi covering both vedirect and veble
 - **BREAKING**: rework veble package, support json and string encode of records
