@@ -1,25 +1,14 @@
 # Changelog
 
 ## 0.7.0
-- ADd UsbVendorId, UsbPRoductId consts
-- veregister: new `GetBleRegisterListByRecordType` with the BLE registers per record type (including `Rssi`, `ReceivedCount`, `Address`, `Name`).
-- **BREAKING**: veblerecord: records are plain typed structs; the `Registers` interface and the `*Register` types are removed, `Decode` returns `any`. Use `veregister.GetBleRegisterListByRecordType` for register metadata.
-- **BREAKING**: veblerecord: the `Record` suffix is removed from all record types (e.g. `BatteryMonitorRecord` is now `BatteryMonitor`); all of them implement `String()`.
-- New `registerapi` package with per-register access over VE.Direct and VE.BLE: `Device` interface (`Ping`, `FetchAll`, `Stream`), `VedirectDevice` (`NewVedirect`), `BleDevice` (`NewBle`), `BleMux`, configs with `Default*`, `ValueHandler`, register value types and sentinel errors (`ErrDeviceLost`, `ErrProductChanged`, ...).
-- **BREAKING**: removed `vedirectapi`; use the new `registerapi`.
-- Require Go 1.27 (for `encoding/json/v2`).
-- veblerecord: new `JSONOptions` for `json.Marshal` (`encoding/json/v2`) encoding NaN / ±Inf (not available) as `null`.
+- **BREAKING**: replace vedirectapi with new registerapi covering both vedirect and veble
+- **BREAKING**: rework veble package, support json and string encode of records
+- Expose various new consts: vedirect.{UsbVendorId,UsbProductId,SerialRate,DataBits,ReadTimeout}
+- require Go 1.27
 - veconst: enums implement `encoding.TextMarshaler`, so they are encoded by name in JSON.
-- New `veblemux`: driver-agnostic dispatcher for Victron BLE advertisements (routing by address, `Unmatched` for discovery, per-device deduplication via `DefaultDeduplicationTimeout`).
-- veble: new `Advertisement` (with `Decode`) and `DedupAdvertisement` types.
-- vedirect: new `ReadTimeout` const, the recommended serial port read timeout (200ms).
-- vedirect: new `ErrInvalidRegisterData` (wraps `ErrProtocol`) for undecodable register values; the `Ping` length check wraps `ErrProtocol`; new `DefaultConfig()`.
-- **BREAKING**: `vedirect.Logger` (`Println`) removed in favour of `velog.Logger` (`Printf`); `vedirect.Config` uses it.
-- **BREAKING**: `vedirectapi.FileLogger` moved to `vedirect.FileLogger` and implements `velog.Logger`.
-- **BREAKING**: `velog.NoOppLogger` renamed to `velog.NoOpLogger`.
-- also retry GetDeviceId (same as VeCommandGet)
-- **BREAKING**: `vedirect.Vedirect.Ping` now returns `(PingResponse, error)` with the decoded firmware version and type (new `PingResponse` and `FirmwareType`).
-- registerapi: VE.Direct devices deliver a new static text register `Version` (category Product, next to `SerialNumber`) with the firmware version and type from the ping response, e.g. `application 1.61`.
+- Implement veblemux: a driver-agnostic dispatcher for Victron BLE advertisements
+- vedirect: rework retrying of Ping, GetDeviceId a bit
+- vedirect: Ping now returns the firmware version, expose it as register
 
 ## 0.6.0
 - **BREAKING**: `vedirect` commands (`VeCommand`, `VeCommandGet`, `Ping`, `GetDeviceId`, `Get{Uint,Int}[NA]`, `GetString`)
