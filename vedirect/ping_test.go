@@ -7,47 +7,31 @@ import (
 )
 
 func TestPingResponse(t *testing.T) {
-	t.Run("docs example: application 1.16", func(t *testing.T) {
-		p := vedirect.PingResponse(0x4116)
-		if got, expect := p.Type(), vedirect.FirmwareApplication; got != expect {
-			t.Errorf("Type: expected %v but got %v", expect, got)
+	for _, tc := range []struct {
+		raw              vedirect.PingResponse
+		firmwareType     vedirect.FirmwareType
+		available        bool
+		major, minor     int
+		releaseCandidate string
+		str              string
+	}{
+		{0x4116, vedirect.FirmwareApplication, true, 1, 16, "", "application 1.16"},
+		{0xD101, vedirect.FirmwareReleaseCandidate, true, 1, 1, "D", "release candidate D1.01"},
+		{0x3FFF, vedirect.FirmwareBootloader, false, 0, 0, "", "bootloader"},
+		{0x7FFF, vedirect.FirmwareApplication, false, 0, 0, "", "application"},
+		{0xBFFF, vedirect.FirmwareTester, false, 0, 0, "", "tester"},
+		{0xFFFF, vedirect.FirmwareReleaseCandidate, false, 0, 0, "", "release candidate"},
+	} {
+		if got := tc.raw.Type(); got != tc.firmwareType {
+			t.Errorf("0x%x: Type: expected %v but got %v", uint16(tc.raw), tc.firmwareType, got)
 		}
-		if got, expect := p.Major(), uint8(1); got != expect {
-			t.Errorf("Major: expected %d but got %d", expect, got)
+		v := tc.raw.FirmwareVersion()
+		if v.Available() != tc.available || v.Major() != tc.major || v.Minor() != tc.minor ||
+			v.ReleaseCandidate() != tc.releaseCandidate {
+			t.Errorf("0x%x: unexpected FirmwareVersion: %#v", uint16(tc.raw), v)
 		}
-		if got, expect := p.Minor(), uint8(0x16); got != expect {
-			t.Errorf("Minor: expected 0x%x but got 0x%x", expect, got)
+		if got := tc.raw.String(); got != tc.str {
+			t.Errorf("0x%x: String: expected %q but got %q", uint16(tc.raw), tc.str, got)
 		}
-		if got := p.ReleaseCandidate(); got != 0 {
-			t.Errorf("ReleaseCandidate: expected 0 but got %q", got)
-		}
-		if got, expect := p.Version(), "1.16"; got != expect {
-			t.Errorf("Version: expected %q but got %q", expect, got)
-		}
-		if got, expect := p.String(), "application 1.16"; got != expect {
-			t.Errorf("String: expected %q but got %q", expect, got)
-		}
-	})
-
-	t.Run("release candidate D of 1.01", func(t *testing.T) {
-		p := vedirect.PingResponse(0xD101)
-		if got, expect := p.Type(), vedirect.FirmwareReleaseCandidate; got != expect {
-			t.Errorf("Type: expected %v but got %v", expect, got)
-		}
-		if got, expect := p.Major(), uint8(1); got != expect {
-			t.Errorf("Major: expected %d but got %d", expect, got)
-		}
-		if got, expect := p.Minor(), uint8(0x01); got != expect {
-			t.Errorf("Minor: expected 0x%x but got 0x%x", expect, got)
-		}
-		if got, expect := p.ReleaseCandidate(), 'D'; got != expect {
-			t.Errorf("ReleaseCandidate: expected %q but got %q", expect, got)
-		}
-		if got, expect := p.Version(), "D1.01"; got != expect {
-			t.Errorf("Version: expected %q but got %q", expect, got)
-		}
-		if got, expect := p.String(), "release candidate D1.01"; got != expect {
-			t.Errorf("String: expected %q but got %q", expect, got)
-		}
-	})
+	}
 }

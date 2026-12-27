@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+- **BREAKING**: vedirect: replace `PingResponse.{Major,Minor,ReleaseCandidate,Version}` with `PingResponse.FirmwareVersion()`
+- vedirect: Add FirmwareVersion()
+
 ## 0.7.1
 - Replace UsbVendorId, UsbProductId with UsbCableVendorId,UsbCableModelId,UsbCableManufacturer,UsbCableProduct
 

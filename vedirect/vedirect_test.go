@@ -45,7 +45,7 @@ func TestVedirect(t *testing.T) {
 	// Ping()
 	if p, err := vd.Ping(ctx); err != nil {
 		t.Errorf("cannot ping: %v", err)
-	} else if p.Type() != vedirect.FirmwareApplication || p.Version() != "1.16" || p != 0x4116 {
+	} else if p.Type() != vedirect.FirmwareApplication || p.FirmwareVersion().String() != "1.16" || p != 0x4116 {
 		t.Errorf("unexpected ping response: %v (raw 0x%x)", p, uint16(p))
 	}
 
@@ -100,5 +100,24 @@ func TestVedirect(t *testing.T) {
 	}
 	if _, err := vd.GetString(ctx, 0x7777); !errors.Is(err, vedirect.ErrUnknownId) {
 		t.Errorf("GetString(invalid address): expected ErrUnknownId but got: %v", err)
+	}
+}
+
+func TestVedirectFirmwareVersionFromRegister(t *testing.T) {
+	io := vetest.NewLookupIOPort(t, map[string]string{
+		":154\n":       ":5FF7FD2\n",           // Ping() of a product with 24 bit version
+		":70201004B\n": ":702010000FF080242\n", // GetUint(0x102) = 0x0208FF00
+	})
+	defer io.CheckEverythingHeard()
+
+	vd, err := vedirect.NewVedirect(io, vedirect.DefaultConfig())
+	if err != nil {
+		t.Fatalf("cannot create Vedirect: %v", err)
+	}
+
+	if v, err := vd.FirmwareVersion(t.Context()); err != nil {
+		t.Errorf("cannot get firmware version: %v", err)
+	} else if !v.Available() || v.String() != "2.08" {
+		t.Errorf("unexpected firmware version: %q", v)
 	}
 }

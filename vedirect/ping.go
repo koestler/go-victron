@@ -34,33 +34,27 @@ func (p PingResponse) Type() FirmwareType {
 	return FirmwareType(p >> 14)
 }
 
-// Major returns the major version, read directly from the hex representation (0x0116 is 1.16).
-func (p PingResponse) Major() uint8 {
-	return uint8(p>>8) & 0x0F
-}
-
-// Minor returns the minor version, read directly from the hex representation (0x0116 is 1.16).
-func (p PingResponse) Minor() uint8 {
-	return uint8(p)
-}
-
-// ReleaseCandidate returns the release candidate letter ('C'..'F') if Type is FirmwareReleaseCandidate, else 0.
-func (p PingResponse) ReleaseCandidate() rune {
-	if p.Type() != FirmwareReleaseCandidate {
-		return 0
+// FirmwareVersion returns the version contained in the response. It is not available for products with 24 bit
+// firmware versions, which respond with 0xYFFF where only the type is encoded.
+func (p PingResponse) FirmwareVersion() FirmwareVersion {
+	if p&0x0FFF == 0x0FFF {
+		return FirmwareVersion{}
 	}
-	return 'C' + rune(p>>12&0x03)
-}
 
-// Version returns the version formatted as e.g. "1.16"; release candidates are prefixed with their letter.
-func (p PingResponse) Version() string {
-	s := fmt.Sprintf("%x.%02x", p.Major(), p.Minor())
-	if rc := p.ReleaseCandidate(); rc != 0 {
-		s = string(rc) + s
+	v := FirmwareVersion{
+		available: true,
+		major:     hexDigits(uint8(p>>8) & 0x0F),
+		minor:     hexDigits(uint8(p)),
 	}
-	return s
+	if p.Type() == FirmwareReleaseCandidate {
+		v.releaseCandidate = string('C' + rune(p>>12&0x03))
+	}
+	return v
 }
 
 func (p PingResponse) String() string {
-	return fmt.Sprintf("%s %s", p.Type(), p.Version())
+	if v := p.FirmwareVersion(); v.Available() {
+		return fmt.Sprintf("%s %s", p.Type(), v)
+	}
+	return p.Type().String()
 }

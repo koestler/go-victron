@@ -263,11 +263,11 @@ func (d *VedirectDevice) readNumber(ctx context.Context, r veregister.NumberRegi
 
 func (d *VedirectDevice) readText(ctx context.Context, r veregister.TextRegisterStruct) (string, error) {
 	if r.Address() == veregister.VersionAddress {
-		pr, err := d.vd.Ping(ctx)
+		version, err := d.vd.FirmwareVersion(ctx)
 		if err != nil {
-			return "", fmt.Errorf("fetching text register '%s' failed: ping failed: %w", r.Name(), err)
+			return "", fmt.Errorf("fetching text register '%s' failed: %w", r.Name(), err)
 		}
-		return pr.String(), nil
+		return version.String(), nil
 	}
 	value, err := d.vd.GetString(ctx, r.Address())
 	if err != nil {
