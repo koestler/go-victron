@@ -36,20 +36,8 @@ func (p PingResponse) Type() FirmwareType {
 
 // FirmwareVersion returns the version contained in the response. It is not available for products with 24 bit
 // firmware versions, which respond with 0xYFFF where only the type is encoded.
-func (p PingResponse) FirmwareVersion() FirmwareVersion {
-	if p&0x0FFF == 0x0FFF {
-		return FirmwareVersion{}
-	}
-
-	v := FirmwareVersion{
-		available: true,
-		major:     hexDigits(uint8(p>>8) & 0x0F),
-		minor:     hexDigits(uint8(p)),
-	}
-	if p.Type() == FirmwareReleaseCandidate {
-		v.releaseCandidate = string('C' + rune(p>>12&0x03))
-	}
-	return v
+func (p PingResponse) FirmwareVersion() FirmwareVersion16b {
+	return FirmwareVersion16b{raw: p}
 }
 
 func (p PingResponse) String() string {

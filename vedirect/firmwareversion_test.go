@@ -9,7 +9,7 @@ func TestFirmwareVersion24(t *testing.T) {
 		0x02081200: "2.08-beta-12",
 		0xFFFFFF00: "",
 	} {
-		v := firmwareVersion24(raw)
+		v := FirmwareVersion24b{raw: raw}
 		if got := v.String(); got != expect {
 			t.Errorf("0x%x: expected %q but got %q", raw, expect, got)
 		}

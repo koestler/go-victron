@@ -126,6 +126,34 @@ func (vd *Vedirect) Ping(ctx context.Context) (resp PingResponse, err error) {
 	return
 }
 
+// FirmwareVersion fetches the firmware version of the device. It is taken from the ping response if it contains
+// one, otherwise it is read from the firmware version register.
+func (vd *Vedirect) FirmwareVersion(ctx context.Context) (version FirmwareVersion, err error) {
+	if vd.cfg.DebugLogger != nil {
+		vd.debugPrintf("FirmwareVersion() begin")
+		defer func() {
+			vd.debugPrintf("FirmwareVersion end version=%v err=%v", version, err)
+		}()
+	}
+
+	ping, err := vd.Ping(ctx)
+	if err != nil {
+		return
+	}
+
+	if version = ping.FirmwareVersion(); version.Available() {
+		return
+	}
+
+	raw, err := vd.GetUint(ctx, registerFirmwareVersion)
+	if err != nil {
+		return
+	}
+
+	version = FirmwareVersion24b{raw: raw}
+	return
+}
+
 // GetDeviceId fetches what Victron Energy calls the device id.
 // It is not a serial number, but it is a product id which can be decoded using veproduct.
 func (vd *Vedirect) GetDeviceId(ctx context.Context) (deviceId uint16, err error) {
