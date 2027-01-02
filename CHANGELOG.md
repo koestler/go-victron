@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.8.0
+- registerapi: add `Unit()` to the `RegisterValue` interface
 - registerapi: replace CommaString with SetNames
 - veproduct: return `unknown` for unknown products
 - veconst: add json marshaling for enum sets

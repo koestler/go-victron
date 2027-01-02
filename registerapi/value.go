@@ -14,6 +14,8 @@ import (
 type RegisterValue interface {
 	veregister.Register
 	GenericValue() interface{}
+	// Unit returns the unit of the value, or an empty string if it has none.
+	Unit() string
 	String() string
 }
 
@@ -61,6 +63,10 @@ func (v TextRegisterValue) GenericValue() interface{} {
 	return v.value
 }
 
+func (v TextRegisterValue) Unit() string {
+	return ""
+}
+
 func (v TextRegisterValue) String() string {
 	return fmt.Sprintf("%s=%s", v.Name(), v.Value())
 }
@@ -73,6 +79,10 @@ func (v EnumRegisterValue) GenericValue() interface{} {
 	return v.value
 }
 
+func (v EnumRegisterValue) Unit() string {
+	return ""
+}
+
 func (v EnumRegisterValue) String() string {
 	return fmt.Sprintf("%s=%d:%s", v.Name(), v.value.Idx(), v.value.String())
 }
@@ -83,6 +93,10 @@ func (v FieldListValue) Value() veconst.EnumSet {
 
 func (v FieldListValue) GenericValue() interface{} {
 	return v.value
+}
+
+func (v FieldListValue) Unit() string {
+	return ""
 }
 
 func (v FieldListValue) String() string {
