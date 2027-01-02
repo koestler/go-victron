@@ -110,3 +110,8 @@ func (s SolarOffReason) String() string {
 func (s SolarOffReason) MarshalText() ([]byte, error) {
 	return []byte(s.String()), nil
 }
+
+func (l SolarOffReasons) SetNames() []string { return setNames(l) }
+
+// MarshalJSON encodes the value as an array of the names of its set fields.
+func (l SolarOffReasons) MarshalJSON() ([]byte, error) { return marshalSet(l) }

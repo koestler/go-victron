@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"fmt"
 	"slices"
-	"sort"
 	"strings"
 
 	"github.com/koestler/go-victron/veconst"
@@ -83,20 +82,7 @@ func (v FieldListValue) Value() veconst.EnumSet {
 }
 
 func (v FieldListValue) CommaString() string {
-	fields := v.value.Fields()
-	set := make([]veconst.Enum, 0, len(fields))
-	for f, isSet := range fields {
-		if isSet {
-			set = append(set, f)
-		}
-	}
-	sort.Slice(set, func(i, j int) bool { return set[i].Idx() < set[j].Idx() })
-
-	strs := make([]string, len(set))
-	for i, f := range set {
-		strs[i] = f.String()
-	}
-	return strings.Join(strs, ", ")
+	return strings.Join(v.value.SetNames(), ", ")
 }
 
 func (v FieldListValue) GenericValue() interface{} {

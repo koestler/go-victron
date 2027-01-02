@@ -97,3 +97,8 @@ func (s InverterOffReason) String() string {
 func (s InverterOffReason) MarshalText() ([]byte, error) {
 	return []byte(s.String()), nil
 }
+
+func (l InverterOffReasons) SetNames() []string { return setNames(l) }
+
+// MarshalJSON encodes the value as an array of the names of its set fields.
+func (l InverterOffReasons) MarshalJSON() ([]byte, error) { return marshalSet(l) }

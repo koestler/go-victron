@@ -1,7 +1,12 @@
 // Package veconst contains various enum values used by the VE.Direct, the VE.Bus and the BLE protocols.
 package veconst
 
-import "fmt"
+import (
+	"cmp"
+	"encoding/json/v2"
+	"fmt"
+	"slices"
+)
 
 type Enum interface {
 	Idx() int
@@ -12,6 +17,8 @@ type Enum interface {
 
 type EnumSet interface {
 	Fields() map[Enum]bool
+	// SetNames returns the names of all set fields ordered by their idx.
+	SetNames() []string
 	Valid() bool
 }
 
@@ -48,6 +55,30 @@ func knownBits[T Enum](f factory[T]) uint32 {
 	return known
 }
 
+// setNames returns the names of all set fields of s ordered by their idx.
+func setNames(s EnumSet) []string {
+	fields := s.Fields()
+	var set []Enum
+	for f, isSet := range fields {
+		if !isSet {
+			continue
+		}
+		set = append(set, f)
+	}
+	slices.SortFunc(set, func(a, b Enum) int { return cmp.Compare(a.Idx(), b.Idx()) })
+
+	names := make([]string, len(set))
+	for i, f := range set {
+		names[i] = f.String()
+	}
+	return names
+}
+
+// marshalSet encodes the set as a JSON array of the names of its set fields.
+func marshalSet(s EnumSet) ([]byte, error) {
+	return json.Marshal(s.SetNames())
+}
+
 // invalidEnum is returned by the factories for raw values that do not fit the enum's underlying type.
 type invalidEnum struct{ raw int }
 
@@ -65,3 +96,9 @@ func (invalidEnumSet) Valid() bool           { return false }
 func (e invalidEnum) MarshalText() ([]byte, error) {
 	return []byte(e.String()), nil
 }
+
+// SetNames returns the names of all set fields of the invalid enum set.
+func (s invalidEnumSet) SetNames() []string { return setNames(s) }
+
+// MarshalJSON encodes the value as an array of the names of its set fields.
+func (s invalidEnumSet) MarshalJSON() ([]byte, error) { return marshalSet(s) }

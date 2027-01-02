@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.7.3
+## 0.8.0
 - veproduct: return `unknown` for unknown products
+- veconst: add json marshaling for enum sets
 
 ## 0.7.2
 - **BREAKING**: vedirect: replace `PingResponse.{Major,Minor,ReleaseCandidate,Version}` with `PingResponse.FirmwareVersion()`
