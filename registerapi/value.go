@@ -81,16 +81,12 @@ func (v FieldListValue) Value() veconst.EnumSet {
 	return v.value
 }
 
-func (v FieldListValue) CommaString() string {
-	return strings.Join(v.value.SetNames(), ", ")
-}
-
 func (v FieldListValue) GenericValue() interface{} {
 	return v.value
 }
 
 func (v FieldListValue) String() string {
-	return fmt.Sprintf("%s=%s", v.Name(), v.CommaString())
+	return fmt.Sprintf("%s=%s", v.Name(), strings.Join(v.value.SetNames(), ", "))
 }
 
 // RegisterValues contains the values of number, text, enum, and field-list registers.
