@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 
-func (vd *Vedirect) debugPrintf(format string, v ...interface{}) {
+func (vd *Vedirect) debugPrintf(format string, v ...any) {
 	// check if debug output is enabled
 	if vd.cfg.DebugLogger == nil {
 		return

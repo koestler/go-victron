@@ -13,7 +13,7 @@ import (
 // RegisterValue is a common interface for register values, including number, text, enum, and field-list values.
 type RegisterValue interface {
 	veregister.Register
-	GenericValue() interface{}
+	GenericValue() any
 	// Unit returns the unit of the value, or an empty string if it has none.
 	Unit() string
 	String() string
@@ -47,7 +47,7 @@ func (v NumberRegisterValue) Value() float64 {
 	return v.value
 }
 
-func (v NumberRegisterValue) GenericValue() interface{} {
+func (v NumberRegisterValue) GenericValue() any {
 	return v.value
 }
 
@@ -59,7 +59,7 @@ func (v TextRegisterValue) Value() string {
 	return v.value
 }
 
-func (v TextRegisterValue) GenericValue() interface{} {
+func (v TextRegisterValue) GenericValue() any {
 	return v.value
 }
 
@@ -75,7 +75,7 @@ func (v EnumRegisterValue) Value() veconst.Enum {
 	return v.value
 }
 
-func (v EnumRegisterValue) GenericValue() interface{} {
+func (v EnumRegisterValue) GenericValue() any {
 	return v.value
 }
 
@@ -91,7 +91,7 @@ func (v FieldListValue) Value() veconst.EnumSet {
 	return v.value
 }
 
-func (v FieldListValue) GenericValue() interface{} {
+func (v FieldListValue) GenericValue() any {
 	return v.value
 }
 
