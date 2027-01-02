@@ -9,6 +9,8 @@
 // in the VE.Direct protocol documentation and are left out here.
 package veproduct
 
+import "fmt"
+
 // Product defines the exact model of a Victron Energy product.
 // It is different for different product lines, different power / voltage options and hardware revisions.
 type Product uint16
@@ -365,12 +367,12 @@ func (product Product) Type() Type {
 	return TypeUnknown
 }
 
-// String returns the product type and model (e.g. "BMV 702", "BlueSolar MPPT 250|70 rev2"), otherwise an empty string
+// String returns the product type and model (e.g. "BMV 702", "BlueSolar MPPT 250|70 rev2"), otherwise "unknown (0xABCD)" with the hex id
 func (product Product) String() string {
 	if v, ok := idStringMap[product]; ok {
 		return v.Type.String() + " " + v.Model
 	}
-	return ""
+	return fmt.Sprintf("unknown (0x%X)", uint16(product))
 }
 
 // MaxPanelVoltage returns the specified maximal voltage of solar chargers in V.

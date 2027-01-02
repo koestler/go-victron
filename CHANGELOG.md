@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.7.3
+- veproduct: return `unknown` for unknown products
+
 ## 0.7.2
 - **BREAKING**: vedirect: replace `PingResponse.{Major,Minor,ReleaseCandidate,Version}` with `PingResponse.FirmwareVersion()`
 - vedirect: Add FirmwareVersion()

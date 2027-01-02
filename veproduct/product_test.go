@@ -53,7 +53,7 @@ func TestProduct_String(t *testing.T) {
 		t.Errorf("expect %#v but got %#v", expect, got)
 	}
 
-	if expect, got := "", Product(0x1234).String(); expect != got {
+	if expect, got := "unknown (0x1234)", Product(0x1234).String(); expect != got {
 		t.Errorf("expect %#v but got %#v", expect, got)
 	}
 
